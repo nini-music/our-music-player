@@ -35,7 +35,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 /*
-  우리 노래 플레이어 — 스트리밍 리디자인 + AI 무드 추천 + 보관함/최근·TOP10 + 비주얼라이저·EQ + 취침 타이머·배속 + 모바일 설치 버튼 + 컬러 테마·크로스페이드·A-B 반복·가사 카드·지금 재생 비주얼 + v35 가사 표시 수정 + v36 백그라운드·화면 꺼짐 재생 보강 (wnp-shell-v36)
+  우리 노래 플레이어 — 스트리밍 리디자인 + AI 무드 추천 + 보관함/최근·TOP10 + 비주얼라이저·EQ + 취침 타이머·배속 + 모바일 설치 버튼 + 컬러 테마·크로스페이드·A-B 반복·가사 카드·지금 재생 비주얼 + v35 가사 표시 수정 + v36 백그라운드·화면 꺼짐 재생 보강 + v37 모바일 지금 재생 대형 커버·세로 스크롤 + 수정 코드 영문+숫자 6자리 (wnp-shell-v37)
   깊은 다크 서피스(#0b0d10 ~ #14171d) · 또렷한 화이트 타이포 · 에메랄드 그린(#1ed760) 포인트.
   모바일: 컴팩트 헤더 + 미니 플레이어 + 5탭(홈·앨범·아티스트·보관함·검색) / 데스크톱: 좌측 사이드바 + 풀와이드 플레이어 바.
 */
@@ -2138,6 +2138,136 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   .np .ly-line.is-active { transform: scale(1.035); }
 }
 </style>
+<!-- v37-mobile-np: 모바일 「지금 재생」 스포티파이식 대형 커버 · 세로 스크롤 (wnp-shell-v37) -->
+<style id="v37-mobile-np-css">
+/* =====================================================================
+   [v37] 모바일(<960px) 「지금 재생」 — 스포티파이 모바일 리듬
+   - .np-body 자체가 세로 스크롤 페이지가 된다(overflow-y:auto).
+   - 첫 화면: 큰 커버(≈88vw, 최대 340px) → 슬림 웨이브 → 왼쪽 제목/아티스트
+     + 오른쪽 하트/＋ → 시크바 → 큼직한 컨트롤(재생 64px) → 공유·가사/재생목록.
+   - 아래로 스크롤: 비주얼라이저 → 도구 알약(EQ·취침·배속·전환·플리) →
+     둥근 가사 카드(가득 찬 가사, 활성 줄 19.5px).
+   - >=960px 데스크톱 2단 레이아웃은 그대로.
+   ===================================================================== */
+.np-meta-row { display: contents; }
+.np-meta-tools { display: none; }
+
+@media (max-width: 959px) {
+  .np-top { padding: calc(10px + var(--safe-t)) 14px 8px; }
+  .np-top .ctl { width: 48px; height: 48px; }
+  .np-top .ctl .ic { width: 28px; height: 28px; }
+  .np-top-label span { font-size: 11px; letter-spacing: .12em; }
+  .np-top-label small { font-size: 13px; font-weight: 700; }
+
+  .np-body {
+    display: flex; flex-direction: column; gap: 18px;
+    padding: 2px 18px calc(30px + var(--safe-b));
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .np-body::-webkit-scrollbar { display: none; }
+  .np-left, .np-right { display: contents; }
+
+  /* 1) 큰 커버 아트 */
+  .np-art-stage {
+    order: 1; width: calc(100% - 8px); max-width: 340px; aspect-ratio: 1 / 1;
+    margin: 4px auto 0;
+  }
+  .np-art-stage .np-art-wrap {
+    width: 100%; aspect-ratio: 1 / 1; border-radius: 12px;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, .62), 0 0 0 1px rgba(255, 255, 255, .07);
+  }
+  .np-art-glow { inset: -14px; border-radius: 26px; }
+  .np-art-ring { inset: -5px; border-radius: 17px; }
+
+  /* 2) 슬림 웨이브 */
+  .np-wave { order: 2; width: min(66%, 240px); height: 28px; margin: 4px auto 0; gap: 3px; }
+  .np-wave i { max-width: 5px; }
+
+  /* 3) 제목/아티스트 + 하트·＋ */
+  .np-meta-row { order: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; }
+  .np-meta { flex: 1 1 auto; min-width: 0; text-align: left; }
+  .np-title { font-size: 23px; font-weight: 800; line-height: 1.22; letter-spacing: -0.03em; }
+  .np-artist { margin-top: 4px; font-size: 14.5px; font-weight: 600; color: var(--accent); }
+  .np-meta-tools { display: flex; align-items: center; gap: 4px; flex: none; padding-top: 1px; }
+  .np-meta-tools .np-like-m { width: 44px; height: 44px; }
+  .np-meta-tools .np-like-m .ic { width: 23px; height: 23px; }
+  .np-plus-m {
+    width: 44px; height: 44px; border-radius: 50%; color: var(--text);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .24);
+  }
+  .np-plus-m .ic { width: 22px; height: 22px; }
+  .np-plus-m:hover, .np-plus-m:active { background: rgba(255, 255, 255, .1); }
+  .np-actions .np-like { display: none; }
+
+  /* 4) 시크바 */
+  .np-seek { order: 4; width: 100%; margin-top: 10px; }
+  .np-time-row { font-size: 12px; margin-top: 0; }
+
+  /* 5) 컨트롤 */
+  .np-controls { order: 5; gap: 4px; margin: 8px 0 6px; }
+  .np-controls .ctl { width: 42px; height: 44px; }
+  .np-controls .ctl .ic { width: 22px; height: 22px; }
+  .np-controls .ctl.ctl-big .ic { width: 27px; height: 27px; }
+  .np-controls .ctl.ctl-xl { width: 64px; height: 64px; margin: 0 4px; }
+  .np-controls .ctl.ctl-xl .ic { width: 30px; height: 30px; }
+  .np-controls .ctl.ctl-ab { width: 42px; height: 44px; }
+
+  /* 6) 첫 화면 하단 유틸 바: 공유 · 가사/재생목록 */
+  .np-actions { order: 6; gap: 8px; padding-bottom: 16px; }
+  .np-share { height: 38px; padding: 0 14px; font-size: 12.5px; }
+  .np-share .ic { width: 16px; height: 16px; }
+  .np-tabs { flex: 1; justify-content: flex-end; gap: 6px; }
+  .np-tab { height: 38px; padding: 0 15px; font-size: 13px; }
+  .np-actions-spacer { display: none; }
+
+  /* ---- 아래로 스크롤: 비주얼라이저 → 도구 알약 ---- */
+  .np-viz-wrap { order: 7; height: 50px; border-radius: 12px; margin-top: 76px; }
+  .np-tools { order: 8; flex-wrap: wrap; gap: 6px; }
+  .np-tool { flex: 0 1 auto; height: 38px; padding: 0 12px; font-size: 12px; gap: 5px; }
+  .np-tool .ic { width: 15px; height: 15px; }
+  .np-tool-plus { font-size: 14px; }
+
+  /* ---- 가사 / 재생목록: 가득 찬 높이의 둥근 카드 ---- */
+  .np-panes { order: 9; flex: none; min-height: 0; margin-top: 2px; }
+  .np-pane { flex: none; min-height: 0; }
+  .ly-tools { margin: 0 2px 8px; }
+  .ly-card-btn { height: 32px; padding: 0 13px; font-size: 12px; }
+  .ly-card-btn .ic { width: 14px; height: 14px; }
+  .ly-tools .v32-ly-hint { padding: 6px 10px; font-size: 11px; }
+  .np-pane .lyrics {
+    flex: none; min-height: 0; height: auto; max-height: none;
+    overflow: visible; padding: 18px 16px 22px;
+    background: rgba(255, 255, 255, .055);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  .ly-sec { margin-bottom: 18px; }
+  .ly-sec:last-child { margin-bottom: 2px; }
+  .ly-label { font-size: 11px; margin-bottom: 5px; }
+  .ly-line { padding: 6px 0; font-size: 16.5px; line-height: 1.55; }
+  .np .ly-line.is-active { font-size: 19.5px; line-height: 1.45; transform: scale(1.02); }
+  .ly-empty { padding: 22px 8px; font-size: 13.5px; }
+  .np-pane .queue-list { flex: none; overflow: visible; padding-bottom: 4px; }
+  .queue-head { font-size: 12px; margin-bottom: 6px; }
+  .queue-list .track { min-height: 52px; }
+
+  /* 가사 따라가기 알약(일시정지 중일 때만) — 패널 기준 하단 중앙 */
+  .follow-btn { position: fixed; left: 50%; bottom: calc(22px + var(--safe-b)); transform: translateX(-50%); z-index: 4; box-shadow: 0 10px 26px rgba(0, 0, 0, .55); }
+}
+
+@media (max-width: 359px) {
+  .np-body { padding-left: 14px; padding-right: 14px; }
+  .np-title { font-size: 21px; }
+  .np-controls { gap: 2px; }
+  .np-controls .ctl { width: 38px; }
+  .np-controls .ctl.ctl-xl { width: 58px; height: 58px; margin: 0 2px; }
+  .np-controls .ctl.ctl-ab { width: 38px; }
+  .np-tool { font-size: 11px; padding: 0 7px; }
+}
+</style>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -2402,7 +2532,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       <div class="np-top-label"><span>지금 재생 중</span><small id="npAlbumLabel">불 꺼진 방, 03:00</small></div>
       <span class="np-top-spacer" aria-hidden="true"></span>
     </div>
-    <div class="np-body">
+    <div class="np-body" id="npBody">
       <div class="np-left">
         <div class="np-art-stage">
           <span class="np-art-glow" aria-hidden="true"></span>
@@ -2410,10 +2540,16 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
           <div class="np-art-wrap"><img class="np-art" id="npArt" src="./assets/art-01.png" alt="" width="512" height="512" decoding="async"></div>
         </div>
         <div class="np-wave" id="npWave" aria-hidden="true"></div>
-        <div class="np-meta">
-          <h2 class="np-title" id="npTitle">새벽 독백 (잔잔한 버전)</h2>
-          <p class="np-artist" id="npArtist">우리 노래</p>
-          <p class="np-desc" id="npDesc"></p>
+        <div class="np-meta-row">
+          <div class="np-meta">
+            <h2 class="np-title" id="npTitle">새벽 독백 (잔잔한 버전)</h2>
+            <p class="np-artist" id="npArtist">우리 노래</p>
+            <p class="np-desc" id="npDesc"></p>
+          </div>
+          <div class="np-meta-tools">
+            <button type="button" class="ctl like-btn np-like np-like-m" id="npLikeM" data-like-cur aria-label="좋아요" aria-pressed="false"><svg class="ic ic-line" aria-hidden="true"><use href="#i-heart-o"></use></svg><svg class="ic ic-fill" aria-hidden="true"><use href="#i-heart"></use></svg></button>
+            <button type="button" class="ctl np-plus-m" id="npPlBtnM" aria-haspopup="dialog" aria-controls="plPickSheet" aria-label="플레이리스트에 담기"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+          </div>
         </div>
       </div>
       <div class="np-right">
@@ -2480,14 +2616,14 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       <button type="button" class="req-tab" id="reqTabEdit" role="tab" aria-selected="false" aria-controls="reqPaneEdit" tabindex="-1">✏️ 내 노래 수정 요청</button>
     </div>
     <div class="req-pane" id="reqPaneNew" role="tabpanel" aria-labelledby="reqTabNew">
-      <p class="req-desc">원하는 분위기·주제 + 본인용 <strong>4자리 수정 코드</strong>를 남기면, <strong>관리자 승인 후</strong> 제작해서 올려 드려요.</p>
+      <p class="req-desc">원하는 분위기·주제 + 본인용 <strong>영문+숫자 6자리 수정 코드</strong>를 남기면, <strong>관리자 승인 후</strong> 제작해서 올려 드려요.</p>
       <a class="req-link" id="reqLinkNew" href="https://docs.google.com/forms/d/e/1FAIpQLSeQG00bTSBzoqSbYmoUAtaod9DemRCTl1Vw867qjxRPT8HVBg/viewform" target="_blank" rel="noopener noreferrer">새 노래 요청 폼 열기 <span aria-hidden="true">↗</span></a>
     </div>
     <div class="req-pane" id="reqPaneEdit" role="tabpanel" aria-labelledby="reqTabEdit" hidden>
-      <p class="req-desc"><strong>본인이 요청해 만든 곡만</strong> 수정할 수 있어요. 신청할 때 적은 <strong>4자리 수정 코드</strong>가 맞아야 관리자 확인 후 반영됩니다.</p>
+      <p class="req-desc"><strong>본인이 요청해 만든 곡만</strong> 수정할 수 있어요. 신청할 때 적은 <strong>영문+숫자 6자리 수정 코드</strong>가 맞아야 관리자 확인 후 반영됩니다. 예전에 4자리 코드로 신청한 곡은 그 4자리 코드를 그대로 쓰면 돼요.</p>
       <a class="req-link" id="reqLinkEdit" href="https://docs.google.com/forms/d/e/1FAIpQLSd8uT1eCJC4C5VKYvYYx_1Vl1h1Npi5S3bhyf48-X3piHpVMQ/viewform" target="_blank" rel="noopener noreferrer">내 노래 수정 폼 열기 <span aria-hidden="true">↗</span></a>
     </div>
-    <p class="req-foot">수정 코드는 본인만 알고 계세요 · 모든 요청은 관리자 확인 후 순차 제작됩니다.</p>
+    <p class="req-foot">수정 코드는 영문+숫자 6자리 · 본인만 알고 계세요 · 모든 요청은 관리자 확인 후 순차 제작됩니다.</p>
   </div>
 </div>
 
@@ -18273,6 +18409,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   var npTabQueue = $('npTabQueue');
   var npPaneLyrics = $('npPaneLyrics');
   var npPaneQueue = $('npPaneQueue');
+  var npBodyEl = $('npBody');
   var lyricsEl = $('lyrics');
   var followBtn = $('followBtn');
   var queueList = $('queueList');
@@ -19486,8 +19623,37 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     updateActiveLyric(true);
   }
 
+  /* [v37] 모바일(<960px)은 .np-body 자체가 세로 스크롤 컨테이너 — 가사 카드가 화면에
+     들어왔을 때만 따라가고, 첫 화면(커버 히어로)에서는 절대 끌어내리지 않는다. */
+  function isMobileNpLayout() {
+    try { return !!(window.matchMedia && window.matchMedia('(max-width: 959px)').matches); } catch (e) { return false; }
+  }
+  function npLyricsOnScreen() {
+    if (!isMobileNpLayout() || !lyricsEl) return true;
+    var r = lyricsEl.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    return r.top < vh - 150 && r.bottom > 80;
+  }
+  function scrollNpBodyTo(top, smooth) {
+    if (!npBodyEl) return;
+    var maxT = Math.max(0, npBodyEl.scrollHeight - npBodyEl.clientHeight);
+    if (top < 0) top = 0;
+    if (top > maxT) top = maxT;
+    try {
+      if (smooth) npBodyEl.scrollTo({ top: top, behavior: 'smooth' });
+      else npBodyEl.scrollTop = top;
+    } catch (e) { npBodyEl.scrollTop = top; }
+  }
   function scrollLyricIntoView(el) {
     if (!el || !lyricsEl) return;
+    if (isMobileNpLayout() && npBodyEl) {
+      if (!npLyricsOnScreen()) return;
+      var br = npBodyEl.getBoundingClientRect();
+      var er = el.getBoundingClientRect();
+      var relTop = er.top - br.top + npBodyEl.scrollTop;
+      scrollNpBodyTo(relTop - npBodyEl.clientHeight * 0.34, true);
+      return;
+    }
     /* [v35] offsetTop은 offsetParent 기준 — #lyrics가 static이면 .np-pane 기준이라
        가사 위 도구 줄(ly-tools) 높이까지 섞여 들어가 활성 줄이 아래로 밀렸다. #lyrics 기준으로 보정. */
     var rel = el.offsetTop;
@@ -19512,7 +19678,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       idx = pos < lyricLines[0].start ? 0 : lyricLines.length - 1;
     }
     var followPaused = Date.now() < followPausedUntil;
-    if (followBtn) followBtn.hidden = !followPaused;
+    if (followBtn) followBtn.hidden = !followPaused || !npLyricsOnScreen();
     if (!force && idx === activeLine) return;
     activeLine = idx;
     for (var j = 0; j < lyricLines.length; j++) {
@@ -19566,6 +19732,11 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (typeof placeLyHint === 'function') placeLyHint();
     if (typeof startViz === 'function') startViz();
     setTimeout(function () {
+      if (isMobileNpLayout()) {
+        /* [v37] 모바일은 첫 화면(큰 커버 히어로)에서 시작 — 가사로 자동 스크롤하지 않는다 */
+        scrollNpBodyTo(0, false);
+        return;
+      }
       if (npTab === 'lyrics' && lyricLines[activeLine]) scrollLyricIntoView(lyricLines[activeLine].el);
     }, 380);
     setTimeout(function () { try { npClose.focus({ preventScroll: true }); } catch (e) {} }, 60);
@@ -20192,6 +20363,13 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   if (npTabLyrics) npTabLyrics.addEventListener('click', function () {
     npTab = 'lyrics';
     applyNpTab();
+    if (isMobileNpLayout() && npBodyEl && npPaneLyrics) {
+      /* [v37] 가사 탭을 누르면 가사 카드가 화면 맨 위로 오도록 스크롤 */
+      var br2 = npBodyEl.getBoundingClientRect();
+      var pr2 = npPaneLyrics.getBoundingClientRect();
+      scrollNpBodyTo(pr2.top - br2.top + npBodyEl.scrollTop - 12, true);
+      return;
+    }
     if (lyricLines[activeLine]) scrollLyricIntoView(lyricLines[activeLine].el);
   });
   if (npTabQueue) npTabQueue.addEventListener('click', function () {
@@ -20369,6 +20547,12 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   ['wheel', 'touchstart', 'touchmove', 'pointerdown'].forEach(function (ev) {
     lyricsEl.addEventListener(ev, noteLyricTouch, { passive: true });
   });
+  /* [v37] 모바일은 .np-body가 스크롤 컨테이너 — 스크롤 제스처(휠·드래그)에만 따라가기를 잠시 멈춘다 */
+  if (npBodyEl) {
+    ['wheel', 'touchmove'].forEach(function (ev) {
+      npBodyEl.addEventListener(ev, noteLyricTouch, { passive: true });
+    });
+  }
   followBtn.addEventListener('click', function () {
     followPausedUntil = 0;
     followBtn.hidden = true;
@@ -21749,6 +21933,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     var npSleep = $('npSleepBtn'); if (npSleep) npSleep.addEventListener('click', function () { updateSleepUI(); openSheet('sleepSheet'); });
     var npSpeed = $('npSpeedBtn'); if (npSpeed) npSpeed.addEventListener('click', function () { updateSpeedUI(); openSheet('speedSheet'); });
     var npPl = $('npPlBtn'); if (npPl) npPl.addEventListener('click', openPlPick);
+    /* [v37] 모바일 제목 줄 오른쪽 ＋ 아이콘 — 본체 `＋ 플리 담기` 버튼과 같은 동작 */
+    var npPlM = $('npPlBtnM'); if (npPlM) npPlM.addEventListener('click', function () { if (npPl) npPl.click(); });
     var plNew = $('plNewBtn'); if (plNew) plNew.addEventListener('click', function () { openPlNameSheet('new'); });
     var plPickNew = $('plPickNew'); if (plPickNew) plPickNew.addEventListener('click', function () { closeSheet('plPickSheet'); openPlNameSheet('new', null, true); });
     var plForm = $('plNameForm'); if (plForm) plForm.addEventListener('submit', submitPlName);
