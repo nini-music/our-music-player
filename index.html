@@ -21,12 +21,21 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="우리 노래">
 <title>우리 노래</title>
+<script>
+/* [v34] 컬러 테마 조기 적용 — 첫 페인트 전에 html[data-theme] 를 붙여 깜빡임을 막는다 */
+(function () {
+  try {
+    var t = localStorage.getItem('wnp_theme_v1');
+    if (t && t !== 'emerald' && /^(purple|blue|rose|mono)$/.test(t)) document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 /*
-  우리 노래 플레이어 — 스트리밍 리디자인 + AI 무드 추천 + 보관함/최근·TOP10 + 비주얼라이저·EQ + 취침 타이머·배속 + 모바일 설치 버튼 (wnp-shell-v33)
+  우리 노래 플레이어 — 스트리밍 리디자인 + AI 무드 추천 + 보관함/최근·TOP10 + 비주얼라이저·EQ + 취침 타이머·배속 + 모바일 설치 버튼 + 컬러 테마·크로스페이드·A-B 반복·가사 카드·지금 재생 비주얼 (wnp-shell-v34)
   깊은 다크 서피스(#0b0d10 ~ #14171d) · 또렷한 화이트 타이포 · 에메랄드 그린(#1ed760) 포인트.
   모바일: 컴팩트 헤더 + 미니 플레이어 + 5탭(홈·앨범·아티스트·보관함·검색) / 데스크톱: 좌측 사이드바 + 풀와이드 플레이어 바.
 */
@@ -1794,6 +1803,273 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   .v32-garam-chips { margin: 14px -24px 0; padding: 2px 24px 6px; gap: 10px; }
 }
 </style>
+<style id="v34-css">
+/* =====================================================================
+   [v34] 컬러 테마 · 크로스페이드 · A-B 반복 · 가사 감성 카드 · 지금 재생 비주얼
+   ===================================================================== */
+
+/* ---------- 1) 컬러 테마 (에메랄드 기본 = v33 그대로) ---------- */
+:root {
+  --accent-rgb: 30, 215, 96;
+  --accent-hi: #27e26b;
+  --v34-from: #1b2029;
+  --v34-mid: #0f1218;
+  --v34-to: #0b0d10;
+}
+:root[data-theme="purple"] {
+  --accent: #a26bff; --accent-2: #8a52f0; --accent-ink: #130622;
+  --accent-soft: rgba(162, 107, 255, .16); --focus: #a26bff;
+  --accent-rgb: 162, 107, 255; --accent-hi: #b489ff;
+  --v34-from: #241b36; --v34-mid: #151022; --v34-to: #0a0812;
+}
+:root[data-theme="blue"] {
+  --accent: #3ea6ff; --accent-2: #2b84e0; --accent-ink: #04121f;
+  --accent-soft: rgba(62, 166, 255, .16); --focus: #3ea6ff;
+  --accent-rgb: 62, 166, 255; --accent-hi: #66b8ff;
+  --v34-from: #16243a; --v34-mid: #0e1726; --v34-to: #070b12;
+}
+:root[data-theme="rose"] {
+  --accent: #ff5c8a; --accent-2: #e04474; --accent-ink: #220510;
+  --accent-soft: rgba(255, 92, 138, .16); --focus: #ff5c8a;
+  --accent-rgb: 255, 92, 138; --accent-hi: #ff7fa3;
+  --v34-from: #331a26; --v34-mid: #20101a; --v34-to: #0c0609;
+}
+:root[data-theme="mono"] {
+  --accent: #e8ecf2; --accent-2: #c5ccd6; --accent-ink: #0b0d10;
+  --accent-soft: rgba(232, 236, 242, .14); --focus: #e8ecf2;
+  --accent-rgb: 232, 236, 242; --accent-hi: #ffffff;
+  --v34-from: #1b1d21; --v34-mid: #121417; --v34-to: #090a0c;
+}
+/* 기존 에메랄드 하드코딩 포인트를 테마 변수로 연결 */
+.np-panel { background: linear-gradient(180deg, var(--v34-from) 0%, var(--v34-mid) 42%, var(--v34-to) 100%); }
+.brand-mark { box-shadow: 0 4px 14px rgba(var(--accent-rgb), .3); }
+#mInstallBtn { border-color: rgba(var(--accent-rgb), .32); }
+#mInstallBtn:hover, #mInstallBtn:active { color: var(--accent); background: rgba(var(--accent-rgb), .24); }
+.chip-btn { border-color: rgba(var(--accent-rgb), .32); }
+.ctl-xl:hover, .side-action.accent:hover, .req-copy:hover, .req-link:hover, .v32-stats-btn.primary:hover { background: var(--accent-hi); }
+.np-tool.is-on { border-color: rgba(var(--accent-rgb), .5); }
+.v32-ly-hint { background: rgba(var(--accent-rgb), .10); border-color: rgba(var(--accent-rgb), .24); }
+
+.v34-page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.v34-page-head > div { min-width: 0; }
+.v34-page-head .v34-theme-btn { margin-top: 2px; }
+.v34-theme-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05);
+  font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap;
+}
+.v34-theme-btn .ic { width: 15px; height: 15px; color: var(--accent); }
+.v34-theme-btn:hover, .v34-theme-btn:active { background: rgba(255, 255, 255, .1); }
+.theme-opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.theme-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 2px 9px; border-radius: 14px;
+  border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05);
+  font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.theme-opt .sw {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--sw1) 0%, var(--sw2) 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14), 0 2px 8px rgba(0, 0, 0, .4);
+}
+.theme-opt.is-on { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.theme-opt.is-on .sw { box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), .5); }
+.theme-opt[data-theme-key="emerald"] .sw { --sw1: #1ed760; --sw2: #0a5f33; }
+.theme-opt[data-theme-key="purple"] .sw { --sw1: #a26bff; --sw2: #4b22a8; }
+.theme-opt[data-theme-key="blue"] .sw { --sw1: #3ea6ff; --sw2: #144a9c; }
+.theme-opt[data-theme-key="rose"] .sw { --sw1: #ff5c8a; --sw2: #9c1d4c; }
+.theme-opt[data-theme-key="mono"] .sw { --sw1: #e8ecf2; --sw2: #3a404a; }
+
+/* ---------- 2) 크로스페이드 (도구 5개 한 줄 배치) ---------- */
+.np-tools { gap: 5px; }
+.np-tool { padding: 0 3px; font-size: 11px; flex: 1 1 auto; }
+#npCrossBtn.is-on { color: var(--accent); border-color: rgba(var(--accent-rgb), .5); background: var(--accent-soft); }
+.cross-opts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cross-opts .sheet-opt { padding: 8px 4px; }
+
+/* ---------- 3) A-B 구간 반복 ---------- */
+.np-seek { position: relative; }
+.ab-band {
+  position: absolute; top: 9px; left: 0; width: 0; height: 5px;
+  border-radius: 99px; background: rgba(var(--accent-rgb), .55);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), .55);
+  pointer-events: none; z-index: 2;
+}
+.np-time-row { align-items: center; }
+.np-ab-info { font-size: 10.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.ctl-ab { width: 44px; height: 44px; }
+.ctl-ab .ab-txt { font-size: 10px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+.ctl-ab.has-a { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .45); }
+.ctl-ab.is-loop { color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 16px rgba(var(--accent-rgb), .45); }
+
+/* ---------- 4) 가사 감성 카드 ---------- */
+.ly-tools { flex: none; display: flex; align-items: center; gap: 6px; margin: 0 2px 6px; min-width: 0; }
+.ly-tools .v32-ly-hint { margin: 0; flex: 1 1 auto; min-width: 0; width: auto; overflow: hidden; padding: 5px 9px; font-size: 10.5px; }
+.ly-tools .v32-ly-hint span { overflow: hidden; text-overflow: ellipsis; }
+.ly-card-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb), .4); background: var(--accent-soft);
+  color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.ly-card-btn .ic { width: 13px; height: 13px; }
+.ly-card-btn:hover, .ly-card-btn:active { background: rgba(var(--accent-rgb), .26); }
+.v34-card-sheet { max-width: 460px; }
+.v34-card-preview {
+  border-radius: 16px; overflow: hidden; background: #0b0d10;
+  border: 1px solid var(--line-2); margin: 0 auto 12px;
+  width: min(100%, 230px); aspect-ratio: 4 / 5;
+}
+.v34-card-preview canvas { display: block; width: 100%; height: 100%; }
+.v34-card-sec { margin-bottom: 10px; }
+.v34-card-label { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 0 2px 6px; }
+.v34-card-label small { font-weight: 700; color: var(--accent); font-size: 11px; }
+.v34-card-lines { display: flex; flex-wrap: wrap; gap: 6px; max-height: 104px; overflow-y: auto; padding: 1px; }
+.v34-lyc-line {
+  max-width: 100%; height: 30px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05);
+  font-size: 11.5px; font-weight: 700; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v34-lyc-line.is-on { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+.v34-card-note {
+  font-size: 12px; line-height: 1.55; color: var(--muted);
+  padding: 9px 11px; border-radius: 12px; border: 1px dashed var(--line-2); background: rgba(255, 255, 255, .03);
+}
+.v34-card-styles { display: flex; gap: 6px; }
+.v34-style-chip {
+  flex: 1; height: 36px; border-radius: 11px;
+  border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05);
+  font-size: 12px; font-weight: 800; color: var(--text);
+}
+.v34-style-chip.is-on { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+.v34-card-actions { display: flex; gap: 8px; margin-top: 12px; }
+.v34-card-btn { flex: 1; height: 46px; border-radius: 13px; font-size: 13.5px; font-weight: 800; }
+.v34-card-btn.primary { background: var(--accent); color: var(--accent-ink); }
+.v34-card-btn.primary:hover { background: var(--accent-hi); }
+.v34-card-btn.ghost { border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); color: var(--text); }
+
+/* ---------- 5) 지금 재생 비주얼 업그레이드 ---------- */
+.np-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.np-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(7, 9, 12, .44) 0%, rgba(7, 9, 12, .58) 46%, rgba(7, 9, 12, .86) 100%);
+}
+.np-bg img {
+  position: absolute; inset: -12%; width: 124%; height: 124%; max-width: none; max-height: none;
+  object-fit: cover;
+  filter: blur(42px) saturate(1.35) brightness(.52);
+  transform: scale(1.12); transform-origin: 50% 46%;
+  opacity: .9;
+  animation: v34KenBurns 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes v34KenBurns {
+  0% { transform: scale(1.12) translate3d(-1.4%, -1%, 0); }
+  50% { transform: scale(1.2) translate3d(1.2%, .8%, 0); }
+  100% { transform: scale(1.28) translate3d(-.6%, 1.4%, 0); }
+}
+.np-dust { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.np-dust span {
+  position: absolute; bottom: -14px; left: var(--x, 50%);
+  width: var(--s, 4px); height: var(--s, 4px); border-radius: 50%;
+  background: rgba(var(--accent-rgb), .8);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), .8);
+  opacity: 0;
+  animation: v34Dust var(--d, 16s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+@keyframes v34Dust {
+  0% { transform: translate3d(0, 0, 0) scale(.6); opacity: 0; }
+  12% { opacity: .55; }
+  70% { opacity: .32; }
+  100% { transform: translate3d(var(--drift, 24px), -108vh, 0) scale(1.1); opacity: 0; }
+}
+.np:not(.is-open) .np-bg img,
+.np:not(.is-open) .np-dust span,
+.np:not(.is-open) .np-art-glow,
+.np:not(.is-open) .np-art-ring,
+.np:not(.is-open) .np-wave i,
+.np.is-paused .np-bg img,
+.np.is-paused .np-dust span,
+.np.is-paused .np-art-glow,
+.np.is-paused .np-art-ring,
+.np.is-paused .np-wave i { animation-play-state: paused; }
+
+.np-art-stage { position: relative; flex: none; width: min(58vw, 264px, 33vh); }
+.np-body { gap: 10px; }
+.np-left { gap: 10px; }
+.np-art-stage .np-art-wrap { width: 100%; position: relative; z-index: 1; }
+.np-art-glow {
+  position: absolute; inset: -18px; border-radius: 30px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--accent-rgb), .55) 0%, rgba(var(--accent-rgb), .18) 55%, rgba(var(--accent-rgb), 0) 100%);
+  filter: blur(14px);
+  animation: v34GlowBreath 3.2s ease-in-out infinite;
+}
+@keyframes v34GlowBreath { 0%, 100% { opacity: .55; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.04); } }
+.np-art-ring {
+  position: absolute; inset: -7px; border-radius: 22px; pointer-events: none;
+  border: 1.5px solid rgba(var(--accent-rgb), .55);
+  box-shadow: 0 0 22px rgba(var(--accent-rgb), .35);
+  opacity: .6;
+  animation: v34RingPulse 2.4s ease-in-out infinite;
+}
+@keyframes v34RingPulse { 0%, 100% { opacity: .32; transform: scale(.985); } 50% { opacity: .85; transform: scale(1.02); } }
+
+.np-wave { flex: none; display: flex; align-items: flex-end; justify-content: center; gap: 3px; width: min(72%, 230px); height: 18px; margin-top: -4px; }
+.np-wave i {
+  flex: 1; max-width: 5px; height: 100%; border-radius: 99px;
+  background: linear-gradient(180deg, var(--accent) 0%, rgba(var(--accent-rgb), .35) 100%);
+  transform-origin: 50% 100%; transform: scaleY(.22); opacity: .85;
+  animation: v34WaveBar 1.15s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.083s);
+  will-change: transform;
+}
+@keyframes v34WaveBar {
+  0%, 100% { transform: scaleY(.16); }
+  35% { transform: scaleY(var(--peak, .78)); }
+  62% { transform: scaleY(.34); }
+  82% { transform: scaleY(calc(var(--peak, .78) * .62)); }
+}
+.np-wave.is-live i { animation: none; }
+
+/* 활성 가사 줄 — 크게·밝게·테마 글로우 + 팝 */
+#lyrics .ly-line { position: relative; transition: color .22s, transform .3s var(--ease), text-shadow .3s, font-size .22s; transform-origin: left center; }
+.np .ly-line { color: #56606c; }
+.np .ly-line.is-past { color: #8e98a6; }
+.np .ly-line.is-active {
+  color: #fff; font-weight: 800;
+  font-size: 17.5px; line-height: 1.42;
+  transform: scale(1.045);
+  text-shadow: 0 0 20px rgba(var(--accent-rgb), .55), 0 0 4px rgba(var(--accent-rgb), .35), 0 2px 10px rgba(0, 0, 0, .85);
+}
+
+@media (min-width: 960px) {
+  .np-art-stage { width: 100%; max-width: 400px; }
+  .np-wave { width: min(64%, 260px); height: 22px; }
+  .np .ly-line.is-active { font-size: 20px; }
+  .np-tool { flex: 0 0 auto; padding: 0 12px; font-size: 12px; }
+  .cross-opts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .v34-card-preview { width: min(100%, 280px); }
+}
+@media (max-height: 720px) {
+  .np-art-stage { width: min(46vw, 180px, 24vh); }
+  .np-art-stage .np-art-wrap { width: 100%; }
+  .np-wave { height: 16px; width: min(60%, 180px); }
+}
+@media (max-width: 359px) {
+  .np-controls { gap: 2px; }
+  .ctl-xl { width: 56px; height: 56px; margin: 0 2px; }
+  .ctl-ab, .np-controls .ctl { width: 40px; }
+  .np-art-stage { width: min(56vw, 220px, 30vh); }
+  .np-tool { font-size: 10px; padding: 0 2px; gap: 3px; }
+  .theme-opts { gap: 5px; }
+  .theme-opt { font-size: 9.5px; }
+}
+</style>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -1824,6 +2100,9 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   <symbol id="i-heart-o" viewBox="0 0 24 24"><path d="M12 19.9 5.2 13.5A4.6 4.6 0 0 1 12 7.1a4.6 4.6 0 0 1 6.8 6.4L12 19.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-eq" viewBox="0 0 24 24"><path d="M4 6h8v2H4V6zm12 0h4v2h-4V6zm-2-3h2v8h-2V3zM4 16h4v2H4v-2zm7 0h9v2h-9v-2zm2-3h2v8h-2v-8z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.3 14.6A8.3 8.3 0 0 1 9.4 3.7a.8.8 0 0 0-1-.95A9.5 9.5 0 1 0 21.25 15.6a.8.8 0 0 0-.95-1z"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 6.2c2.6-2.6 5.4 2.6 9 0s6.4 2.6 9 0v2.3c-2.6 2.6-5.4-2.6-9 0s-6.4 2.6-9 0V6.2zm0 5.2c2.6-2.6 5.4 2.6 9 0s6.4 2.6 9 0v2.3c-2.6 2.6-5.4-2.6-9 0s-6.4 2.6-9 0v-2.3zm0 5.2c2.6-2.6 5.4 2.6 9 0s6.4 2.6 9 0v2.3c-2.6 2.6-5.4-2.6-9 0s-6.4 2.6-9 0v-2.3z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.9-1.8H16a5 5 0 0 0 5-5c0-3.9-4-6.8-9-6.8zm-4.5 9a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm2.5-4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm2.5 4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v8.6l3.4-3.4 3 3 2.4-2.4L19 17.4V7H5zm10.2 2.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
 </svg>
 
 <div class="app" id="app">
@@ -1844,6 +2123,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     <div class="side-albums" id="sideAlbums"></div>
     <div class="side-foot">
       <button type="button" class="side-action accent" data-req-open aria-haspopup="dialog" aria-controls="reqModal"><svg class="ic"><use href="#i-plus"></use></svg>곡 추가 요청</button>
+      <button type="button" class="side-action" id="themeBtnSide" aria-haspopup="dialog" aria-controls="themeSheet"><svg class="ic"><use href="#i-palette"></use></svg>테마 색상</button>
       <button type="button" class="side-action" data-site-share><svg class="ic"><use href="#i-share"></use></svg>사이트 공유</button>
       <button type="button" class="side-action" id="installTop" aria-label="홈 화면에 추가하는 방법"><svg class="ic"><use href="#i-install"></use></svg>홈 화면에 추가</button>
     </div>
@@ -1954,7 +2234,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     <!-- 보관함 -->
     <section class="view" id="view-library" data-view="library" aria-label="보관함" hidden>
       <div id="libraryIndex">
-        <div class="page-head"><h1>보관함</h1><p class="page-sub" id="librarySub">좋아요한 곡과 나만의 플레이리스트</p></div>
+        <div class="page-head v34-page-head"><div><h1>보관함</h1><p class="page-sub" id="librarySub">좋아요한 곡과 나만의 플레이리스트</p></div><button type="button" class="v34-theme-btn" id="themeBtn" aria-haspopup="dialog" aria-controls="themeSheet" aria-label="컬러 테마 바꾸기"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span>테마</span></button></div>
         <div class="lib-stats" id="libStats" aria-label="내 활동 요약"></div>
         <section class="lib-card" aria-labelledby="likedTitle">
           <div class="lib-card-head">
@@ -2047,6 +2327,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
 <div class="np" id="npSheet" role="dialog" aria-modal="true" aria-labelledby="npTitle" aria-hidden="true">
   <div class="np-backdrop" id="npBackdrop"></div>
   <div class="np-panel" role="document">
+    <div class="np-bg" id="npBg" aria-hidden="true"><img id="npBgImg" src="./assets/art-01.png" alt="" decoding="async"></div>
+    <div class="np-dust" id="npDust" aria-hidden="true"></div>
     <div class="np-top">
       <button type="button" class="ctl" id="npClose" aria-label="지금 재생 닫기"><svg class="ic"><use href="#i-chev-down"></use></svg></button>
       <div class="np-top-label"><span>지금 재생 중</span><small id="npAlbumLabel">불 꺼진 방, 03:00</small></div>
@@ -2054,7 +2336,12 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     </div>
     <div class="np-body">
       <div class="np-left">
-        <div class="np-art-wrap"><img class="np-art" id="npArt" src="./assets/art-01.png" alt="" width="512" height="512" decoding="async"></div>
+        <div class="np-art-stage">
+          <span class="np-art-glow" aria-hidden="true"></span>
+          <span class="np-art-ring" aria-hidden="true"></span>
+          <div class="np-art-wrap"><img class="np-art" id="npArt" src="./assets/art-01.png" alt="" width="512" height="512" decoding="async"></div>
+        </div>
+        <div class="np-wave" id="npWave" aria-hidden="true"></div>
         <div class="np-meta">
           <h2 class="np-title" id="npTitle">새벽 독백 (잔잔한 버전)</h2>
           <p class="np-artist" id="npArtist">우리 노래</p>
@@ -2064,8 +2351,9 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       <div class="np-right">
         <div class="np-viz-wrap"><canvas class="np-viz" id="npViz" aria-hidden="true"></canvas></div>
         <div class="np-seek">
+          <span class="ab-band" id="abBand" aria-hidden="true" hidden></span>
           <input type="range" class="seek seek-lg" id="seekNp" min="0" max="1000" step="1" value="0" aria-label="재생 위치">
-          <div class="np-time-row"><span id="npCur">0:00</span><span id="npDur">1:42</span></div>
+          <div class="np-time-row"><span id="npCur">0:00</span><span class="np-ab-info" id="npAbInfo" hidden></span><span id="npDur">1:42</span></div>
         </div>
         <div class="np-controls">
           <button type="button" class="ctl" id="npShuffle" aria-label="셔플 끔 (누르면 켬)" aria-pressed="false"><svg class="ic"><use href="#i-shuffle"></use></svg></button>
@@ -2073,11 +2361,13 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
           <button type="button" class="ctl ctl-play ctl-xl" id="npPlay" aria-label="재생"><svg class="ic ic-play"><use href="#i-play"></use></svg><svg class="ic ic-pause"><use href="#i-pause"></use></svg></button>
           <button type="button" class="ctl ctl-big" id="npNext" aria-label="다음 곡"><svg class="ic"><use href="#i-next"></use></svg></button>
           <button type="button" class="ctl" id="npRepeat" data-mode="all" aria-label="반복 모드: 전체 반복 (누르면 바뀜)"><svg class="ic"><use href="#i-repeat"></use></svg><span class="rep-one" id="npRepOne" aria-hidden="true">1</span></button>
+          <button type="button" class="ctl ctl-ab" id="npAbBtn" aria-label="A-B 구간 반복 (누르면 A 지점)" aria-pressed="false"><span class="ab-txt" id="npAbTxt">A-B</span></button>
         </div>
         <div class="np-tools" role="group" aria-label="플레이어 도구">
           <button type="button" class="np-tool" id="npEqBtn" aria-haspopup="dialog" aria-controls="eqSheet"><svg class="ic" aria-hidden="true"><use href="#i-eq"></use></svg><span>EQ</span></button>
           <button type="button" class="np-tool" id="npSleepBtn" aria-haspopup="dialog" aria-controls="sleepSheet"><svg class="ic" aria-hidden="true"><use href="#i-moon"></use></svg><span id="npSleepTxt">취침</span></button>
           <button type="button" class="np-tool" id="npSpeedBtn" aria-haspopup="dialog" aria-controls="speedSheet"><span id="npSpeedTxt">1.0x</span><span>배속</span></button>
+          <button type="button" class="np-tool" id="npCrossBtn" aria-haspopup="dialog" aria-controls="crossSheet" aria-label="크로스페이드 꺼짐 (누르면 설정)"><svg class="ic" aria-hidden="true"><use href="#i-cross"></use></svg><span id="npCrossTxt">전환</span></button>
           <button type="button" class="np-tool" id="npPlBtn" aria-haspopup="dialog" aria-controls="plPickSheet"><span class="np-tool-plus" aria-hidden="true">＋</span><span>플리 담기</span></button>
         </div>
         <div class="np-actions">
@@ -2091,6 +2381,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         </div>
         <div class="np-panes">
           <div class="np-pane" id="npPaneLyrics" role="tabpanel" aria-labelledby="npTabLyrics">
+            <div class="ly-tools" id="lyTools"><button type="button" class="ly-card-btn" id="npCardBtn" aria-haspopup="dialog" aria-controls="lyCardModal"><svg class="ic" aria-hidden="true"><use href="#i-card"></use></svg><span>가사 카드</span></button></div>
             <div class="lyrics" id="lyrics" tabindex="0" aria-label="가사 — 재생하는 동안 지금 줄이 밝게 빛나요"></div>
             <button type="button" class="follow-btn" id="followBtn" hidden>가사 따라가기</button>
           </div>
@@ -2195,6 +2486,74 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       <button type="button" class="sheet-opt" data-speed="1.15" aria-pressed="false">1.15x</button>
       <button type="button" class="sheet-opt" data-speed="1.25" aria-pressed="false">1.25x</button>
       <button type="button" class="sheet-opt" data-speed="1.5" aria-pressed="false">1.5x</button>
+    </div>
+  </div>
+</div>
+
+<!-- [v34] 크로스페이드 바텀시트 -->
+<div class="sheet" id="crossSheet" role="dialog" aria-modal="true" aria-labelledby="crossHead" hidden>
+  <div class="sheet-backdrop" data-sheet-close></div>
+  <div class="sheet-card" role="document">
+    <div class="sheet-head">
+      <h2 id="crossHead">🌊 곡 전환 (크로스페이드)</h2>
+      <button type="button" class="sheet-x" data-sheet-close aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-desc">곡이 끝날 무렵 볼륨을 부드럽게 줄이며 다음 곡으로 자연스럽게 넘어가요. 끄면 기존처럼 바로 다음 곡이 시작돼요.</p>
+    <div class="sheet-opts cross-opts" id="crossOpts">
+      <button type="button" class="sheet-opt" data-cross="0" aria-pressed="false">끄기</button>
+      <button type="button" class="sheet-opt" data-cross="2" aria-pressed="false">2초</button>
+      <button type="button" class="sheet-opt" data-cross="4" aria-pressed="false">4초</button>
+      <button type="button" class="sheet-opt" data-cross="6" aria-pressed="false">6초</button>
+    </div>
+    <p class="eq-hint">크로스페이드를 켜면 곡 끝자락에서 다음 곡이 미리 시작돼요. 화면이 꺼진 상태에서도 자연스럽게 이어지도록 설계했어요.</p>
+  </div>
+</div>
+
+<!-- [v34] 컬러 테마 바텀시트 -->
+<div class="sheet" id="themeSheet" role="dialog" aria-modal="true" aria-labelledby="themeHead" hidden>
+  <div class="sheet-backdrop" data-sheet-close></div>
+  <div class="sheet-card" role="document">
+    <div class="sheet-head">
+      <h2 id="themeHead">🎨 컬러 테마</h2>
+      <button type="button" class="sheet-x" data-sheet-close aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-desc">앱 전체의 포인트 색을 바꿔 봐. 기본은 에메랄드이고, 선택한 테마는 이 기기에 저장돼.</p>
+    <div class="theme-opts" id="themeOpts" role="group" aria-label="테마 색상 선택">
+      <button type="button" class="theme-opt is-on" data-theme-key="emerald" aria-pressed="true"><span class="sw" aria-hidden="true"></span>에메랄드</button>
+      <button type="button" class="theme-opt" data-theme-key="purple" aria-pressed="false"><span class="sw" aria-hidden="true"></span>퍼플</button>
+      <button type="button" class="theme-opt" data-theme-key="blue" aria-pressed="false"><span class="sw" aria-hidden="true"></span>블루</button>
+      <button type="button" class="theme-opt" data-theme-key="rose" aria-pressed="false"><span class="sw" aria-hidden="true"></span>로즈</button>
+      <button type="button" class="theme-opt" data-theme-key="mono" aria-pressed="false"><span class="sw" aria-hidden="true"></span>모노 다크</button>
+    </div>
+    <p class="eq-hint">보관함 탭 상단의 「테마」 버튼이나 PC 사이드바에서 언제든 바꿀 수 있어.</p>
+  </div>
+</div>
+
+<!-- [v34] 가사 감성 카드 모달 -->
+<div class="sheet sheet-center" id="lyCardModal" role="dialog" aria-modal="true" aria-labelledby="lyCardHead" hidden>
+  <div class="sheet-backdrop" data-sheet-close></div>
+  <div class="sheet-card v34-card-sheet" role="document">
+    <div class="sheet-head">
+      <h2 id="lyCardHead">📸 가사 감성 카드</h2>
+      <button type="button" class="sheet-x" data-sheet-close aria-label="닫기">✕</button>
+    </div>
+    <div class="v34-card-preview"><canvas id="lyCardCanvas" width="1080" height="1350" aria-label="가사 카드 미리보기"></canvas></div>
+    <div class="v34-card-sec">
+      <p class="v34-card-label"><span>가사 줄 선택 (최대 4줄)</span><small id="lyCardCount">0/4</small></p>
+      <div class="v34-card-lines" id="lyCardLines" role="group" aria-label="가사 줄 선택"></div>
+      <p class="v34-card-note" id="lyCardNote" hidden></p>
+    </div>
+    <div class="v34-card-sec">
+      <p class="v34-card-label"><span>카드 스타일</span><small>4:5 · 1080×1350 PNG</small></p>
+      <div class="v34-card-styles" id="lyCardStyles" role="group" aria-label="카드 스타일">
+        <button type="button" class="v34-style-chip is-on" data-card-style="accent" aria-pressed="true">테마</button>
+        <button type="button" class="v34-style-chip" data-card-style="cover" aria-pressed="false">커버 다크</button>
+        <button type="button" class="v34-style-chip" data-card-style="dark" aria-pressed="false">미드나잇</button>
+      </div>
+    </div>
+    <div class="v34-card-actions">
+      <button type="button" class="v34-card-btn primary" id="lyCardSave">⬇ 이미지 저장</button>
+      <button type="button" class="v34-card-btn ghost" id="lyCardShare">공유</button>
     </div>
   </div>
 </div>
@@ -18154,6 +18513,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   }
 
   function seekTo(target, resume) {
+    if (typeof cfCancel === 'function') cfCancel();
     var d = fallbackDur();
     if (target < 0) target = 0;
     if (d > 0 && target > d - 0.05) target = Math.max(0, d - 0.05);
@@ -19087,6 +19447,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (typeof updateEqUI === 'function') updateEqUI();
     if (typeof updateSleepUI === 'function') updateSleepUI();
     if (typeof updateSpeedUI === 'function') updateSpeedUI();
+    if (typeof updateAbUI === 'function') updateAbUI();
+    if (typeof placeLyHint === 'function') placeLyHint();
     if (typeof startViz === 'function') startViz();
     setTimeout(function () {
       if (npTab === 'lyrics' && lyricLines[activeLine]) scrollLyricIntoView(lyricLines[activeLine].el);
@@ -19113,6 +19475,9 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     pbArtist.textContent = artistText;
     npArt.src = t.art;
     npArt.alt = t.title + ' 커버';
+    var npBgImgEl = $('npBgImg');
+    if (npBgImgEl && npBgImgEl.getAttribute('src') !== t.art) npBgImgEl.src = t.art;
+    if (typeof abClear === 'function') abClear(false);
     npTitle.textContent = t.title;
     npArtist.textContent = artistText;
     npDesc.textContent = t.desc || '';
@@ -19152,6 +19517,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
 
   function syncPlayState() {
     var playing = !audio.paused && !audio.ended;
+    if (npSheet) npSheet.classList.toggle('is-paused', !playing);
     appEl.classList.toggle('is-playing', playing);
     for (var i = 0; i < playBtns.length; i++) {
       var b = playBtns[i];
@@ -19303,7 +19669,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
 
   function togglePlay() {
     if (audio.paused || audio.ended) startPlay();
-    else audio.pause();
+    else { if (typeof cfCancel === 'function') cfCancel(); audio.pause(); }
   }
 
   /* ---------- 셔플·반복·다음/이전 ---------- */
@@ -19404,6 +19770,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
 
   function handleTrackEnded(el) {
     if (el !== audio) return;
+    // [v34] 크로스페이드로 다음 곡이 이미 넘어오는 중이면 일반 종료 처리는 건너뛴다
+    if (typeof cfIsActive === 'function' && cfIsActive()) return;
     // timeupdate 안전장치와 ended 이벤트가 거의 동시에 들어올 수 있어 한 번만 처리한다
     if (el.__endHandled) return;
     el.__endHandled = true;
@@ -19443,6 +19811,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   }
 
   function loadTrack(index, autoplay, startAt) {
+    if (typeof cfCancel === 'function') cfCancel();
     var n = ((index % TOTAL) + TOTAL) % TOTAL;
     current = n;
     pendingSeek = (typeof startAt === 'number' && startAt > 0) ? startAt : null;
@@ -19758,6 +20127,11 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         playLogged = true;
         if (typeof recordPlay === 'function') recordPlay(TRACKS[current].id);
       }
+      // [v34] A-B 구간 반복 — B에 닿으면 A로 되감기
+      if (typeof abCheckLoop === 'function' && abCheckLoop(el)) {
+        updateSeekUI(); updateActiveLyric(true); msUpdatePosition(true);
+        return;
+      }
       if (!seekLock && pendingSeek === null) updateSeekUI();
       updateActiveLyric(false);
       msUpdatePosition(false);
@@ -19768,6 +20142,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       }
       // 다음 곡 미리 버퍼링 (15초 이하 또는 70% 이상)
       maybePreloadNext();
+      // [v34] 크로스페이드 — 곡 끝자락이면 다음 곡을 서서히 겹쳐 넘긴다
+      if (typeof cfMaybeStart === 'function') cfMaybeStart();
       // 안전장치: ended 이벤트가 늦게 오거나 놓쳐도 끝자락에서 다음 곡으로 넘긴다
       if (repeatMode !== 'one') {
         var td = el.duration;
@@ -20233,7 +20609,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   var sleepTimer = { mode: null, endsAt: 0, totalMin: 0 };
   var sleepTick = 0;
   var fadeActive = false;
-  var SHEET_IDS = ['eqSheet', 'sleepSheet', 'speedSheet', 'plPickSheet', 'plNameSheet'];
+  var SHEET_IDS = ['eqSheet', 'sleepSheet', 'speedSheet', 'plPickSheet', 'plNameSheet', 'crossSheet', 'themeSheet', 'lyCardModal'];
 
   /* ---------- localStorage 도우미 ---------- */
   function safeParse(raw, fallback) {
@@ -20976,10 +21352,13 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         c2d.fillRect(x2, y, Math.max(1, bw), bh);
       }
     }
+    /* [v34] EQ 켜짐(분석기 활성)일 때만 커버 아래 웨이브 바를 실제 소리에 맞춰 움직인다. EQ OFF면 순수 CSS */
+    if (typeof v34SyncWave === 'function') v34SyncWave(an);
   }
 
   /* ---------- 🌙 취침 타이머 ---------- */
   function setSleepOption(opt) {
+    if (typeof cfCancel === 'function') cfCancel();
     if (opt === 'off') { clearSleep(true); return; }
     if (opt === 'track') {
       sleepTimer.mode = 'track';
@@ -21211,6 +21590,660 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   }
 
   /* ============================================================
+     [v34] 컬러 테마 · 크로스페이드 · A-B 구간 반복 · 가사 감성 카드 · 지금 재생 비주얼
+     - 저장 키: wnp_crossfade_v1 (0/2/4/6) · wnp_theme_v1 (emerald|purple|blue|rose|mono)
+     - EQ OFF일 때는 createMediaElementSource를 절대 새로 만들지 않는다 (순수 CSS 모션만 사용)
+     ============================================================ */
+  var STORE_CROSSFADE = 'wnp_crossfade_v1';
+  var STORE_THEME = 'wnp_theme_v1';
+  var CROSS_OPTS = [0, 2, 4, 6];
+  var crossfadeSec = 0;
+  var cfActive = false, cfRaf = 0, cfTimer = 0, cfNextIdx = -1;
+  var abState = { a: null, b: null };
+  var THEME_LIST = [
+    { key: 'emerald', label: '에메랄드' },
+    { key: 'purple', label: '퍼플' },
+    { key: 'blue', label: '블루' },
+    { key: 'rose', label: '로즈' },
+    { key: 'mono', label: '모노 다크' }
+  ];
+  var activeTheme = 'emerald';
+  var lyCard = { lines: [], selected: [], style: 'accent', img: null, imgFor: '' };
+  var LY_FONT = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+
+  /* ---------- 🌊 크로스페이드 ---------- */
+  function loadCrossfade() {
+    var v = parseInt(readLS(STORE_CROSSFADE) || '0', 10);
+    if (CROSS_OPTS.indexOf(v) === -1) v = 0;
+    crossfadeSec = v;
+  }
+  function cfIsActive() { return cfActive; }
+  function cfCancel() {
+    if (cfRaf) { try { window.cancelAnimationFrame(cfRaf); } catch (e0) {} cfRaf = 0; }
+    if (cfTimer) { clearTimeout(cfTimer); cfTimer = 0; }
+    if (cfActive) {
+      cfActive = false;
+      if (standby !== audio) {
+        try { standby.pause(); } catch (e1) {}
+        try { standby.currentTime = 0; } catch (e2) {}
+      }
+      try { standby.volume = 1; } catch (e3) {}
+      try { audio.volume = 1; } catch (e4) {}
+    }
+    cfNextIdx = -1;
+  }
+  function cfMaybeStart() {
+    if (!(crossfadeSec > 0) || cfActive) return;
+    if (audio.paused || audio.ended) return;
+    if (sleepTimer.mode || fadeActive) return;
+    if (abState.a !== null && abState.b !== null) return;
+    if (repeatMode === 'one') return;
+    var d = audio.duration;
+    if (!isFinite(d) || d <= 0) return;
+    var rem = d - audio.currentTime;
+    if (!(rem > 0.05) || rem > crossfadeSec) return;
+    var nextIdx = upcomingIndexForEnd();
+    if (nextIdx === -1 || nextIdx === current) return;
+    if (standbyIdx !== nextIdx) {
+      standbyIdx = nextIdx;
+      try { standby.src = TRACKS[nextIdx].src; } catch (e1) { standbyIdx = -1; return; }
+      try { standby.load(); } catch (e2) {}
+    }
+    cfStart(nextIdx);
+  }
+  function cfStart(nextIdx) {
+    cfActive = true;
+    cfNextIdx = nextIdx;
+    var dur = Math.max(800, Math.round(crossfadeSec * 1000));
+    try { standby.currentTime = 0; } catch (e0) {}
+    try { standby.volume = 0; } catch (e1) {}
+    if (typeof applySpeed === 'function') applySpeed();
+    if (typeof ensureGraphForPlay === 'function') ensureGraphForPlay(standby);
+    var p = null;
+    try { p = standby.play(); } catch (e2) {}
+    if (p && typeof p.catch === 'function') {
+      p.catch(function () {
+        if (!cfActive) return;
+        cfActive = false;
+        if (cfRaf) { try { window.cancelAnimationFrame(cfRaf); } catch (e3) {} cfRaf = 0; }
+        if (cfTimer) { clearTimeout(cfTimer); cfTimer = 0; }
+        cfNextIdx = -1;
+        try { standby.pause(); } catch (e4) {}
+        try { standby.volume = 1; } catch (e5) {}
+        try { audio.volume = 1; } catch (e6) {}
+      });
+    }
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    function tick() {
+      if (!cfActive) return;
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      var k = Math.min(1, (now - t0) / dur);
+      try { audio.volume = Math.max(0, Math.min(1, Math.cos(k * Math.PI / 2))); } catch (e7) {}
+      try { standby.volume = Math.max(0, Math.min(1, Math.sin(k * Math.PI / 2))); } catch (e8) {}
+      if (k >= 1) { cfFinish(); return; }
+      cfRaf = window.requestAnimationFrame(tick);
+    }
+    cfRaf = window.requestAnimationFrame(tick);
+    if (cfTimer) clearTimeout(cfTimer);
+    cfTimer = setTimeout(function () { cfTimer = 0; if (cfActive) cfFinish(); }, dur + 500);
+  }
+  function cfFinish() {
+    if (!cfActive) return;
+    cfActive = false;
+    if (cfRaf) { try { window.cancelAnimationFrame(cfRaf); } catch (e0) {} cfRaf = 0; }
+    if (cfTimer) { clearTimeout(cfTimer); cfTimer = 0; }
+    var nextIdx = cfNextIdx;
+    cfNextIdx = -1;
+    if (nextIdx < 0 || nextIdx === current || nextIdx >= TOTAL) {
+      try { audio.volume = 1; } catch (e1) {}
+      try { standby.pause(); } catch (e2) {}
+      try { standby.volume = 1; } catch (e3) {}
+      return;
+    }
+    var old = audio;
+    var next = standby;
+    resetPlayRecovery();
+    audio = next;
+    standby = old;
+    standbyIdx = -1;
+    current = nextIdx;
+    pendingSeek = null;
+    pendingResume = false;
+    followPausedUntil = 0;
+    if (followBtn) followBtn.hidden = true;
+    if (typeof playLogged !== 'undefined') playLogged = false;
+    try { old.pause(); } catch (e4) {}
+    try { old.volume = 1; } catch (e5) {}
+    try { audio.volume = 1; } catch (e6) {}
+    if (typeof applySpeed === 'function') applySpeed();
+    if (typeof ensureGraphForPlay === 'function') ensureGraphForPlay(audio);
+    if (audio.paused && !audio.ended) startAudioPlay(true);
+    try { old.removeAttribute('src'); old.load(); } catch (e7) {}
+    applyTrackMeta();
+    syncPlayState();
+    saveState(0);
+  }
+  function setCrossfade(v, announce) {
+    v = parseInt(v, 10);
+    if (CROSS_OPTS.indexOf(v) === -1) v = 0;
+    crossfadeSec = v;
+    writeLS(STORE_CROSSFADE, String(v));
+    if (v === 0) cfCancel();
+    updateCrossUI();
+    if (announce) toast(v === 0 ? '🌊 크로스페이드 끄기' : ('🌊 크로스페이드 ' + v + '초 — 곡 끝자락에서 부드럽게 넘어가'));
+  }
+  function updateCrossUI() {
+    var txt = $('npCrossTxt'), btn = $('npCrossBtn');
+    if (txt) txt.textContent = crossfadeSec > 0 ? (crossfadeSec + '초') : '전환';
+    if (btn) {
+      btn.classList.toggle('is-on', crossfadeSec > 0);
+      btn.setAttribute('aria-label', crossfadeSec > 0 ? ('크로스페이드 ' + crossfadeSec + '초 (누르면 설정)') : '크로스페이드 꺼짐 (누르면 설정)');
+    }
+    var opts = document.querySelectorAll('[data-cross]');
+    for (var i = 0; i < opts.length; i++) {
+      var on = parseInt(opts[i].getAttribute('data-cross'), 10) === crossfadeSec;
+      opts[i].classList.toggle('is-on', on);
+      opts[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  /* ---------- 🔁 A-B 구간 반복 ---------- */
+  function abClear(announce) {
+    var had = (abState.a !== null || abState.b !== null);
+    abState.a = null; abState.b = null;
+    updateAbUI();
+    if (had && announce) toast('🔁 A-B 구간 반복 해제');
+  }
+  function abTap() {
+    var d = fallbackDur() || 0;
+    var pos = currentPos();
+    if (abState.a === null) {
+      var a = Math.max(0, Math.min(pos, Math.max(0, d - 1.2)));
+      abState.a = a; abState.b = null;
+      updateAbUI();
+      toast('🔁 A 지점 ' + fmtTime(a) + ' — 다시 누르면 B 지점');
+      return;
+    }
+    if (abState.b === null) {
+      var maxB = d > 0 ? Math.max(abState.a + 0.4, d - 0.25) : abState.a + 3600;
+      var b = Math.min(pos, maxB);
+      if (b < abState.a + 1) b = Math.min(maxB, abState.a + 1);
+      if (b < abState.a + 0.4) { toast('🔁 A-B 구간을 잡을 공간이 부족해'); return; }
+      abState.b = b;
+      updateAbUI();
+      toast('🔁 A-B 반복 ' + fmtTime(abState.a) + ' ~ ' + fmtTime(b) + ' — 한 번 더 누르면 해제');
+      return;
+    }
+    abClear(true);
+  }
+  function abCheckLoop(el) {
+    if (abState.a === null || abState.b === null) return false;
+    if (el.currentTime < abState.b - 0.02) return false;
+    try { el.currentTime = abState.a; } catch (e) { return false; }
+    return true;
+  }
+  function updateAbUI() {
+    var btn = $('npAbBtn'), txt = $('npAbTxt'), info = $('npAbInfo'), band = $('abBand');
+    var a = abState.a, b = abState.b;
+    var hasA = a !== null, loop = hasA && b !== null;
+    if (txt) txt.textContent = loop ? 'A↔B' : (hasA ? ('A ' + fmtTime(a)) : 'A-B');
+    if (btn) {
+      btn.classList.toggle('has-a', hasA);
+      btn.classList.toggle('is-loop', loop);
+      btn.setAttribute('aria-pressed', hasA ? 'true' : 'false');
+      btn.setAttribute('aria-label', loop ? ('A-B 구간 반복 켜짐 ' + fmtTime(a) + '~' + fmtTime(b) + ' (누르면 해제)') : (hasA ? ('A 지점 ' + fmtTime(a) + ' (누르면 B 지점)') : 'A-B 구간 반복 (누르면 A 지점)'));
+    }
+    if (info) {
+      if (loop) { info.hidden = false; info.textContent = 'A ' + fmtTime(a) + ' ↔ B ' + fmtTime(b); }
+      else if (hasA) { info.hidden = false; info.textContent = 'A ' + fmtTime(a); }
+      else { info.hidden = true; info.textContent = ''; }
+    }
+    if (band) {
+      var d = fallbackDur() || 0;
+      if (loop && d > 0) {
+        var l = Math.max(0, Math.min(100, (a / d) * 100));
+        var w = Math.max(0.8, Math.min(100 - l, ((b - a) / d) * 100));
+        band.hidden = false;
+        band.style.left = l.toFixed(2) + '%';
+        band.style.width = w.toFixed(2) + '%';
+      } else {
+        band.hidden = true;
+      }
+    }
+  }
+
+  /* ---------- 🎨 컬러 테마 ---------- */
+  function applyTheme(key, persist, announce) {
+    var label = '';
+    for (var i = 0; i < THEME_LIST.length; i++) if (THEME_LIST[i].key === key) label = THEME_LIST[i].label;
+    if (!label) { key = 'emerald'; label = '에메랄드'; }
+    activeTheme = key;
+    if (key === 'emerald') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', key);
+    if (persist) writeLS(STORE_THEME, key);
+    updateThemeUI();
+    if (announce) toast('🎨 테마 · ' + label);
+  }
+  function updateThemeUI() {
+    var opts = document.querySelectorAll('[data-theme-key]');
+    for (var i = 0; i < opts.length; i++) {
+      var on = opts[i].getAttribute('data-theme-key') === activeTheme;
+      opts[i].classList.toggle('is-on', on);
+      opts[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function themeAccent() {
+    try {
+      var v = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      if (v) return v;
+    } catch (e) {}
+    return '#1ed760';
+  }
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    if (!isFinite(n)) return [30, 215, 96];
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  /* ---------- 📸 가사 감성 카드 (1080×1350 캔버스) ---------- */
+  function lyCardLinesFromTrack(t) {
+    var out = [];
+    if (t && t.lyrics && t.lyrics.length) {
+      for (var i = 0; i < t.lyrics.length; i++) {
+        var sec = t.lyrics[i];
+        if (!sec || !sec.lines) continue;
+        for (var j = 0; j < sec.lines.length; j++) out.push(String(sec.lines[j]));
+      }
+    }
+    return out;
+  }
+  function openLyricCard() {
+    var t = getTrack();
+    var all = lyCardLinesFromTrack(t);
+    lyCard.lines = all;
+    lyCard.selected = [];
+    if (all.length) {
+      var act = (activeLine >= 0 && activeLine < all.length) ? activeLine : 0;
+      lyCard.selected.push(act);
+      if (act + 1 < all.length) lyCard.selected.push(act + 1);
+    }
+    lyCard.style = 'accent';
+    lyCard.imgFor = '';
+    lyCard.img = null;
+    buildLyCardLinesUI();
+    updateLyCardStyleUI();
+    openSheet('lyCardModal');
+    renderLyCard();
+  }
+  function buildLyCardLinesUI() {
+    var box = $('lyCardLines'), note = $('lyCardNote'), cnt = $('lyCardCount');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!lyCard.lines.length) {
+      box.hidden = true;
+      if (note) {
+        note.hidden = false;
+        note.textContent = '이 곡은 가사가 없어. 제목·앨범·무드 문구로 카드를 만들어 줄게.';
+      }
+      if (cnt) cnt.textContent = '가사 없음';
+      return;
+    }
+    box.hidden = false;
+    if (note) note.hidden = true;
+    var html = '';
+    for (var i = 0; i < lyCard.lines.length; i++) {
+      var on = lyCard.selected.indexOf(i) !== -1;
+      html += '<button type="button" class="v34-lyc-line' + (on ? ' is-on' : '') + '" data-lyc-line="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(lyCard.lines[i]) + '</button>';
+    }
+    box.innerHTML = html;
+    if (cnt) cnt.textContent = lyCard.selected.length + '/4';
+  }
+  function toggleLyCardLine(i) {
+    if (isNaN(i) || !lyCard.lines[i]) return;
+    var at = lyCard.selected.indexOf(i);
+    if (at !== -1) lyCard.selected.splice(at, 1);
+    else {
+      if (lyCard.selected.length >= 4) { toast('가사는 최대 4줄까지 고를 수 있어'); return; }
+      lyCard.selected.push(i);
+    }
+    buildLyCardLinesUI();
+    renderLyCard();
+  }
+  function updateLyCardStyleUI() {
+    var chips = document.querySelectorAll('[data-card-style]');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute('data-card-style') === lyCard.style;
+      chips[i].classList.toggle('is-on', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function roundRectPath(g, x, y, w, h, r) {
+    if (typeof g.roundRect === 'function') { g.beginPath(); g.roundRect(x, y, w, h, r); return; }
+    g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function drawCoverImage(g, img, x, y, w, h) {
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return;
+    var s = Math.max(w / iw, h / ih);
+    var sw = w / s, sh = h / s;
+    var sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+    try { g.drawImage(img, sx, sy, sw, sh, x, y, w, h); } catch (e) {}
+  }
+  function wrapCanvasLines(g, text, maxW) {
+    var words = String(text || '').split(/\s+/), rows = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? (cur + ' ' + words[i]) : words[i];
+      if (cur && g.measureText(test).width > maxW) { rows.push(cur); cur = words[i]; }
+      else cur = test;
+    }
+    if (cur) rows.push(cur);
+    return rows.length ? rows : [''];
+  }
+  function loadCardCover(t, cb) {
+    var src = t.art;
+    if (lyCard.img && lyCard.imgFor === src && lyCard.img.complete && lyCard.img.naturalWidth) { cb(lyCard.img); return; }
+    var img = new Image();
+    img.onload = function () { lyCard.img = img; lyCard.imgFor = src; cb(img); };
+    img.onerror = function () { cb(null); };
+    img.src = src;
+  }
+  function renderLyCard() {
+    var cv = $('lyCardCanvas');
+    if (!cv) return;
+    var g = cv.getContext('2d');
+    if (!g) return;
+    var t = getTrack();
+    loadCardCover(t, function (img) { drawLyCard(g, 1080, 1350, t, img); });
+  }
+  function drawLyCard(g, W, H, t, img) {
+    var accent = themeAccent();
+    var rgb = hexToRgb(accent);
+    var rgbS = rgb[0] + ',' + rgb[1] + ',' + rgb[2];
+    var style = lyCard.style;
+    g.save();
+    try { g.filter = 'none'; } catch (e0) {}
+    g.clearRect(0, 0, W, H);
+    /* 1) 배경 */
+    if (style === 'cover' && img) {
+      g.fillStyle = '#0b0d10'; g.fillRect(0, 0, W, H);
+      g.save();
+      try { g.filter = 'blur(46px) brightness(.55) saturate(1.25)'; } catch (e1) {}
+      drawCoverImage(g, img, -80, -80, W + 160, H + 160);
+      g.restore();
+      var og = g.createLinearGradient(0, 0, 0, H);
+      og.addColorStop(0, 'rgba(6,8,11,.34)'); og.addColorStop(.55, 'rgba(6,8,11,.58)'); og.addColorStop(1, 'rgba(6,8,11,.92)');
+      g.fillStyle = og; g.fillRect(0, 0, W, H);
+    } else if (style === 'dark') {
+      g.fillStyle = '#0a0c10'; g.fillRect(0, 0, W, H);
+      var rg = g.createRadialGradient(W * .2, H * .08, 40, W * .2, H * .08, W * 1.15);
+      rg.addColorStop(0, 'rgba(' + rgbS + ',.30)');
+      rg.addColorStop(.5, 'rgba(' + rgbS + ',.08)');
+      rg.addColorStop(1, 'rgba(' + rgbS + ',0)');
+      g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    } else {
+      var ag = g.createLinearGradient(0, 0, W, H);
+      ag.addColorStop(0, '#0b0d10');
+      ag.addColorStop(.55, '#11151c');
+      ag.addColorStop(1, 'rgb(' + Math.round(rgb[0] * .28) + ',' + Math.round(rgb[1] * .28) + ',' + Math.round(rgb[2] * .28) + ')');
+      g.fillStyle = ag; g.fillRect(0, 0, W, H);
+      if (img) {
+        g.save();
+        try { g.globalAlpha = .30; g.filter = 'blur(30px) saturate(1.2)'; } catch (e2) {}
+        drawCoverImage(g, img, -60, -60, W + 120, H + 120);
+        g.restore();
+      }
+      var ag2 = g.createRadialGradient(W * .5, H * .02, 20, W * .5, H * .02, W * 1.05);
+      ag2.addColorStop(0, 'rgba(' + rgbS + ',.26)');
+      ag2.addColorStop(1, 'rgba(' + rgbS + ',0)');
+      g.fillStyle = ag2; g.fillRect(0, 0, W, H);
+    }
+    /* 2) 상단 kicker + 인용부호 */
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = accent;
+    g.font = '800 30px ' + LY_FONT;
+    g.fillText('우리 노래', 84, 128);
+    g.fillRect(84, 150, 76, 5);
+    g.font = '900 140px ' + LY_FONT;
+    g.fillStyle = 'rgba(' + rgbS + ',.55)';
+    g.fillText('“', 74, 300);
+    /* 3) 가사 본문 (선택 1~4줄) */
+    var idxs = lyCard.selected.slice().sort(function (a, b) { return a - b; });
+    var lines = [];
+    for (var i = 0; i < idxs.length; i++) if (lyCard.lines[idxs[i]]) lines.push(lyCard.lines[idxs[i]]);
+    var maxW = W - 168;
+    if (lines.length) {
+      var n = lines.length;
+      var baseSize = n === 1 ? 88 : (n === 2 ? 76 : (n === 3 ? 64 : 56));
+      var rows = [];
+      var totalH = function () { var s = 0; for (var q = 0; q < rows.length; q++) s += rows[q].lh; return s; };
+      var build = function () {
+        rows = [];
+        g.font = '800 ' + baseSize + 'px ' + LY_FONT;
+        for (var li = 0; li < n; li++) {
+          var wrapped = wrapCanvasLines(g, lines[li], maxW);
+          for (var wi = 0; wi < wrapped.length; wi++) rows.push({ text: wrapped[wi], lh: baseSize * 1.36 });
+        }
+      };
+      /* 한 줄이 두 줄로 어색하게 쪼개지지 않도록, 먼저 글자 크기를 살짝 줄여 한 줄에 맞춘다 */
+      var fitsOneRow = function () {
+        g.font = '800 ' + baseSize + 'px ' + LY_FONT;
+        for (var fi = 0; fi < n; fi++) if (g.measureText(lines[fi]).width > maxW) return false;
+        return true;
+      };
+      var fitGuard = 0;
+      while (!fitsOneRow() && baseSize > 44 && fitGuard < 20) { baseSize -= 2; fitGuard++; }
+      build();
+      var guard = 0;
+      while (totalH() > 560 && baseSize > 34 && guard < 16) { baseSize -= 4; guard++; build(); }
+      var th = totalH();
+      var y = 620 - th / 2 + rows[0].lh / 2;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (var r = 0; r < rows.length; r++) {
+        g.font = '800 ' + baseSize + 'px ' + LY_FONT;
+        g.shadowColor = 'rgba(' + rgbS + ',.55)'; g.shadowBlur = 28;
+        g.fillStyle = '#f7f9fc';
+        g.fillText(rows[r].text, W / 2, y);
+        g.shadowBlur = 0;
+        y += rows[r].lh;
+      }
+    } else {
+      /* 가사 없는 곡 → 제목 + 무드 문구 */
+      var tagline = t.desc || albumDescOf(t.album) || '지금 이 순간의 한 곡';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#fff'; g.font = '800 72px ' + LY_FONT;
+      var trows = wrapCanvasLines(g, t.title, maxW);
+      var ty = 540;
+      for (var ti = 0; ti < trows.length; ti++) { g.fillText(trows[ti], W / 2, ty); ty += 92; }
+      g.fillStyle = accent; g.font = '700 40px ' + LY_FONT;
+      var arow = wrapCanvasLines(g, tagline, maxW);
+      ty += 24;
+      for (var ai = 0; ai < arow.length; ai++) { g.fillText(arow[ai], W / 2, ty); ty += 58; }
+    }
+    /* 4) 하단 곡 정보 카드 */
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    var thumb = 168, tx = 84, tyy = 926;
+    g.save();
+    roundRectPath(g, tx, tyy, thumb, thumb, 28);
+    g.clip();
+    if (img) drawCoverImage(g, img, tx, tyy, thumb, thumb);
+    else { g.fillStyle = '#1b1f27'; g.fillRect(tx, tyy, thumb, thumb); }
+    g.restore();
+    g.save();
+    roundRectPath(g, tx, tyy, thumb, thumb, 28);
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke();
+    g.restore();
+    var bx = tx + thumb + 30, bw = W - bx - 84;
+    var titleSize = 46;
+    while (titleSize > 26) {
+      g.font = '800 ' + titleSize + 'px ' + LY_FONT;
+      if (g.measureText(t.title).width <= bw) break;
+      titleSize -= 2;
+    }
+    g.fillStyle = '#ffffff';
+    g.fillText(t.title, bx, tyy + 62);
+    g.fillStyle = accent; g.font = '700 34px ' + LY_FONT;
+    g.fillText(t.artist || albumArtistLabel(t.album) || '우리 노래', bx, tyy + 112);
+    g.fillStyle = 'rgba(255,255,255,.62)'; g.font = '600 28px ' + LY_FONT;
+    g.fillText(albumLabelOf(t.album) || '', bx, tyy + 154);
+    /* 5) 푸터 */
+    g.fillStyle = accent; g.fillRect(84, H - 96, W - 168, 2);
+    g.fillStyle = 'rgba(255,255,255,.42)'; g.font = '600 24px ' + LY_FONT;
+    g.fillText('우리 노래 · 화면을 꺼도 이어지는 우리만의 플레이리스트', 84, H - 52);
+    g.restore();
+  }
+  function lyCardFileName() {
+    var t = getTrack();
+    var safe = String(t.title || 'track').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 40);
+    return '우리노래_가사카드_' + safe + '.png';
+  }
+  function exportLyCardBlob(blob) {
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = lyCardFileName();
+      document.body.appendChild(a); a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); } catch (e1) {}
+        try { URL.revokeObjectURL(url); } catch (e2) {}
+      }, 500);
+      return true;
+    } catch (e) { return false; }
+  }
+  function saveLyCard() {
+    var cv = $('lyCardCanvas');
+    if (!cv) return;
+    if (cv.toBlob) {
+      cv.toBlob(function (blob) {
+        if (!blob) { toast('이미지를 만들지 못했어'); return; }
+        if (exportLyCardBlob(blob)) toast('📸 가사 카드 이미지로 저장했어!');
+        else toast('이미지 저장에 실패했어');
+      }, 'image/png');
+    } else {
+      try {
+        var a = document.createElement('a');
+        a.href = cv.toDataURL('image/png'); a.download = lyCardFileName(); a.click();
+        toast('📸 가사 카드 이미지로 저장했어!');
+      } catch (e) { toast('이미지 저장에 실패했어'); }
+    }
+  }
+  function shareLyCard() {
+    var cv = $('lyCardCanvas');
+    if (!cv) return;
+    var t = getTrack();
+    var fallback = function () { saveLyCard(); };
+    if (!cv.toBlob) { fallback(); return; }
+    cv.toBlob(function (blob) {
+      if (!blob) { toast('이미지를 만들지 못했어'); return; }
+      try {
+        var file = (typeof File === 'function') ? new File([blob], lyCardFileName(), { type: 'image/png' }) : null;
+        if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: t.title + ' — 가사 카드', text: t.title + ' · 우리 노래' }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            fallback();
+            toast('공유가 안 돼서 이미지로 저장했어');
+          });
+        } else {
+          fallback();
+          toast('이 브라우저는 이미지 공유를 지원하지 않아 — 이미지로 저장했어');
+        }
+      } catch (e) { fallback(); }
+    }, 'image/png');
+  }
+
+  /* ---------- 5) 지금 재생 비주얼: 파티클 · 웨이브 바 (EQ OFF는 순수 CSS) ---------- */
+  function buildNowPlayingFX() {
+    var dust = $('npDust');
+    if (dust && !dust.childNodes.length) {
+      var xs = [11, 27, 43, 58, 72, 86, 8, 33, 64, 91, 19, 48, 77, 95, 5, 39];
+      var html = '';
+      for (var i = 0; i < xs.length; i++) {
+        var s = 3 + (i % 4) * 1.4;
+        var d = 14 + (i % 5) * 3.2;
+        var delay = -(i * 1.9);
+        var drift = (i % 2 ? 1 : -1) * (14 + (i % 4) * 10);
+        html += '<span style="--x:' + xs[i] + '%;--s:' + s.toFixed(1) + 'px;--d:' + d.toFixed(1) + 's;--delay:' + delay.toFixed(1) + 's;--drift:' + drift + 'px"></span>';
+      }
+      dust.innerHTML = html;
+    }
+    var wave = $('npWave');
+    if (wave && !wave.childNodes.length) {
+      var N = 22, wh = '';
+      for (var j = 0; j < N; j++) {
+        var peak = 0.45 + 0.5 * Math.abs(Math.sin(j * 1.7 + 0.6));
+        wh += '<i style="--i:' + j + ';--peak:' + peak.toFixed(2) + '"></i>';
+      }
+      wave.innerHTML = wh;
+    }
+  }
+  function v34SyncWave(an) {
+    var wave = $('npWave');
+    if (!wave) return;
+    var bars = wave.children;
+    if (!an || !bars.length) {
+      if (wave.className.indexOf('is-live') !== -1) wave.className = 'np-wave';
+      return;
+    }
+    if (wave.className.indexOf('is-live') === -1) wave.className = 'np-wave is-live';
+    if (!vizData || vizData.length !== an.frequencyBinCount) vizData = new Uint8Array(an.frequencyBinCount);
+    try { an.getByteFrequencyData(vizData); } catch (e) { return; }
+    var bins = vizData.length, playing = !audio.paused && !audio.ended;
+    for (var i = 0; i < bars.length; i++) {
+      var idx = Math.floor(Math.pow((i + 1) / (bars.length + 1), 1.5) * (bins - 1));
+      var v = (vizData[idx] || 0) / 255;
+      var sc = playing ? Math.max(0.12, Math.min(1, Math.pow(v, 0.9) * 1.1)) : 0.1;
+      bars[i].style.transform = 'scaleY(' + sc.toFixed(3) + ')';
+    }
+  }
+
+  /* ---------- v34 이벤트 · 초기화 ---------- */
+  function placeLyHint() {
+    var tools = $('lyTools'), hint = $('v32LyHint');
+    if (tools && hint && hint.parentNode !== tools) {
+      tools.insertBefore(hint, tools.firstChild);
+      var sp = hint.querySelector('span');
+      if (sp && sp.textContent.length > 18) sp.textContent = '가사 줄을 누르면 그 구간으로 이동';
+    }
+  }
+  function bindV34Events() {
+    var cross = $('npCrossBtn'); if (cross) cross.addEventListener('click', function () { updateCrossUI(); openSheet('crossSheet'); });
+    var ab = $('npAbBtn'); if (ab) ab.addEventListener('click', abTap);
+    var card = $('npCardBtn'); if (card) card.addEventListener('click', openLyricCard);
+    var tb = $('themeBtn'); if (tb) tb.addEventListener('click', function () { updateThemeUI(); openSheet('themeSheet'); });
+    var tbs = $('themeBtnSide'); if (tbs) tbs.addEventListener('click', function () { updateThemeUI(); openSheet('themeSheet'); });
+    var save = $('lyCardSave'); if (save) save.addEventListener('click', saveLyCard);
+    var share = $('lyCardShare'); if (share) share.addEventListener('click', shareLyCard);
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var el;
+      if ((el = t.closest('[data-theme-key]'))) { applyTheme(el.getAttribute('data-theme-key'), true, true); return; }
+      if ((el = t.closest('[data-cross]'))) { setCrossfade(el.getAttribute('data-cross'), true); closeSheet('crossSheet'); return; }
+      if ((el = t.closest('[data-card-style]'))) { lyCard.style = el.getAttribute('data-card-style') || 'accent'; updateLyCardStyleUI(); renderLyCard(); return; }
+      if ((el = t.closest('[data-lyc-line]'))) { toggleLyCardLine(parseInt(el.getAttribute('data-lyc-line'), 10)); return; }
+    }, false);
+  }
+  function initV34() {
+    activeTheme = readLS(STORE_THEME) || 'emerald';
+    var okTheme = false;
+    for (var i = 0; i < THEME_LIST.length; i++) if (THEME_LIST[i].key === activeTheme) okTheme = true;
+    if (!okTheme) activeTheme = 'emerald';
+    if (activeTheme === 'emerald') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', activeTheme);
+    updateThemeUI();
+    loadCrossfade();
+    updateCrossUI();
+    updateAbUI();
+    buildNowPlayingFX();
+    bindV34Events();
+    setTimeout(placeLyHint, 0);
+    setTimeout(placeLyHint, 300);
+    document.addEventListener('wnp:trackchange', function () { setTimeout(placeLyHint, 0); });
+  }
+
+  /* ============================================================
      [v32-BRIDGE] v32 독립 모듈(모듈 1~4)용 최소 브리지 — 기존 동작 변경 없음
      - main IIFE 안, init() 직전에 삽입한다.
      - window.WNPV32 로 내부 상태/동작 일부를 노출하고,
@@ -21286,6 +22319,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (typeof updateEqUI === 'function') updateEqUI();
     if (typeof updateSleepUI === 'function') updateSleepUI();
     if (typeof updateSpeedUI === 'function') updateSpeedUI();
+    if (typeof initV34 === 'function') initV34();
     if (typeof renderLibrary === 'function') renderLibrary();
     syncPlayState();
     updateNetBadge();
@@ -21295,7 +22329,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     setupServiceWorker();
     openDeepLink(false);
     // timeupdate가 뜸해도 곡 끝자락 전에 다음 곡 프리로드를 놓치지 않게 하는 보조 타이머
-    window.setInterval(function () { maybePreloadNext(); }, 1000);
+    window.setInterval(function () { maybePreloadNext(); if (typeof cfMaybeStart === 'function') cfMaybeStart(); }, 1000);
     if (pendingSeek === null) updateActiveLyric(true);
   }
 
