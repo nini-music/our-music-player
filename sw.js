@@ -1,12 +1,17 @@
-/* 우리 노래 플레이어 — 가벼운 오프라인 캐시 Service Worker
+/* 우리 노래 플레이어 — 오프라인 캐시 Service Worker (wnp-shell-v38)
  *
  * - 앱 셸(html, manifest, 아이콘, 커버 아트)만 미리 캐시한다.
- * - MP3(약 400MB, Range 요청이 오고 가는 대용량 파일)는 Service Worker가 가로채지 않고
- *   브라우저 기본 처리에 그대로 맡긴다. (오프라인에서도 앱 화면은 열린다)
+ * - [v38] 사용자가 오프라인 저장한 MP3(Cache 'wnp-audio-offline-v1')만 가로채서
+ *   Range: bytes=... 요청을 206 Partial Content + Content-Range/Content-Length 로 잘라 준다
+ *   → 오프라인에서도 시크가 매끄럽게 된다.
+ * - 저장하지 않은 MP3(약 400MB, Range 요청이 오고 가는 대용량 파일)는 Service Worker가
+ *   가로채지 않고 브라우저 기본 처리에 그대로 맡긴다. (오프라인에서도 앱 화면은 열린다)
+ * - 'wnp-audio-offline-v1' 캐시는 셸 캐시가 v39, v40… 으로 올라가도 절대 지우지 않는다.
  * - 페이지 이동은 network-first(온라인이면 최신, 오프라인이면 캐시된 셸).
  * - 정적 자산은 cache-first + 백그라운드 갱신.
  */
-var CACHE_NAME = 'wnp-shell-v37';
+var CACHE_NAME = 'wnp-shell-v38';
+var AUDIO_CACHE = 'wnp-audio-offline-v1';
 var SHELL = [
   './',
   './index.html',
@@ -104,7 +109,8 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        if (key !== CACHE_NAME) return caches.delete(key);
+        // [v38] 사용자가 오프라인 저장한 곡 캐시는 셸 버전이 올라가도 지우지 않는다
+        if (key !== CACHE_NAME && key !== AUDIO_CACHE) return caches.delete(key);
         return null;
       }));
     }).then(function () {
@@ -121,9 +127,13 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // 오디오/대용량 미디어는 그대로 통과 (Range 요청·부분 다운로드 안전)
-  var isAudio = /\.mp3$/i.test(url.pathname) ||
-    req.destination === 'audio' ||
+  // [v38] 오프라인 저장한 .mp3 만 가로채 Range(206) 지원으로 서빙한다.
+  // 저장하지 않은 .mp3 · 기타 대용량 미디어는 예전처럼 그대로 통과 (Range 요청·부분 다운로드 안전)
+  if (/\.mp3$/i.test(url.pathname)) {
+    event.respondWith(serveMp3(req, url));
+    return;
+  }
+  var isAudio = req.destination === 'audio' ||
     req.headers.has('range');
   if (isAudio) return;
 
@@ -167,3 +177,82 @@ self.addEventListener('fetch', function (event) {
     })
   );
 });
+
+/* ============================================================
+   [v38] 오프라인 저장한 MP3 서빙 — Range 요청을 206으로 잘라 준다
+   - 'wnp-audio-offline-v1' 에 없는 곡은 평소처럼 네트워크로 그대로 넘긴다.
+   - 오프라인인데 저장하지 않은 곡이면 504를 돌려준다 (앱이 재생 실패를 안내).
+   ============================================================ */
+var mp3Bufs = {};
+var mp3BufOrder = [];
+
+function readCachedBuffer(url, cached) {
+  if (mp3Bufs[url]) return Promise.resolve(mp3Bufs[url]);
+  return cached.arrayBuffer().then(function (buf) {
+    mp3Bufs[url] = buf;
+    mp3BufOrder.push(url);
+    while (mp3BufOrder.length > 3) {
+      delete mp3Bufs[mp3BufOrder.shift()];
+    }
+    return buf;
+  });
+}
+
+function sliceForRange(buf, range) {
+  var total = buf.byteLength;
+  var base = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes' };
+  if (!range) {
+    var h0 = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': String(total) };
+    return new Response(buf, { status: 200, statusText: 'OK', headers: h0 });
+  }
+  var m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+  var start = 0, end = total - 1;
+  if (m) {
+    if (m[1] === '' && m[2] !== '') {
+      // bytes=-N : 마지막 N바이트
+      start = Math.max(0, total - parseInt(m[2], 10));
+      end = total - 1;
+    } else {
+      start = (m[1] === '') ? 0 : parseInt(m[1], 10);
+      end = (m[2] === '') ? total - 1 : Math.min(total - 1, parseInt(m[2], 10));
+    }
+  }
+  if (isNaN(start) || isNaN(end) || start < 0 || start > end || start >= total) {
+    return new Response('', {
+      status: 416, statusText: 'Range Not Satisfiable',
+      headers: { 'Content-Range': 'bytes */' + total, 'Accept-Ranges': 'bytes' }
+    });
+  }
+  var slice = buf.slice(start, end + 1);
+  var h = {
+    'Content-Type': 'audio/mpeg',
+    'Accept-Ranges': 'bytes',
+    'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+    'Content-Length': String(slice.byteLength)
+  };
+  return new Response(slice, { status: 206, statusText: 'Partial Content', headers: h });
+}
+
+function serveMp3(req, url) {
+  return caches.open(AUDIO_CACHE).then(function (cache) {
+    return cache.match(url.href).then(function (cached) {
+      if (cached) {
+        return readCachedBuffer(url.href, cached).then(function (buf) {
+          return sliceForRange(buf, req.headers.get('range'));
+        }).catch(function () {
+          // 캐시를 읽지 못하면 네트워크로 폴백
+          return fetch(req).catch(function () {
+            return new Response('', { status: 504, statusText: 'Offline' });
+          });
+        });
+      }
+      return fetch(req).catch(function () {
+        return new Response('', { status: 504, statusText: 'Offline — not saved' });
+      });
+    });
+  }).catch(function () {
+    return fetch(req).catch(function () {
+      return new Response('', { status: 504, statusText: 'Offline' });
+    });
+  });
+}

@@ -2267,6 +2267,127 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   .np-controls .ctl.ctl-ab { width: 38px; }
   .np-tool { font-size: 11px; padding: 0 7px; }
 }
+
+/* =====================================================================
+   [v38] 오프라인 저장 · 커버/미니바 스와이프 · 별점·한줄 메모 · 사운드 FX
+   ===================================================================== */
+/* --- 별점 · 한줄 메모 카드 (지금 재생 히어로 아래) --- */
+.v38-rate-card {
+  flex: none; display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px; border-radius: 14px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .045);
+}
+.v38-rate-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v38-rate-label { flex: none; font-size: 11.5px; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+.v38-stars { display: flex; align-items: center; gap: 1px; flex: none; }
+.v38-star {
+  width: 32px; height: 34px; display: grid; place-items: center;
+  border-radius: 9px; font-size: 21px; line-height: 1; color: rgba(255, 255, 255, .22);
+  transition: color .12s, transform .12s, background .12s;
+}
+.v38-star:hover, .v38-star:active { background: rgba(255, 255, 255, .07); }
+.v38-star.is-on { color: #ffd35c; text-shadow: 0 0 14px rgba(255, 211, 92, .35); }
+.v38-star:active { transform: scale(.9); }
+.v38-rate-saved { margin-left: auto; flex: none; font-size: 11px; font-weight: 700; color: var(--accent); opacity: 0; transition: opacity .25s; white-space: nowrap; }
+.v38-rate-saved.is-show { opacity: 1; }
+.v38-memo-input {
+  width: 100%; height: 38px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--line-2); background: rgba(0, 0, 0, .22);
+  color: var(--text); font-size: 13px; font-weight: 600; outline: none;
+}
+.v38-memo-input::placeholder { color: var(--dim); font-weight: 500; }
+.v38-memo-input:focus { border-color: rgba(var(--accent-rgb), .62); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .14); }
+
+/* --- 곡 행 별점 배지 --- */
+.v38-row-star {
+  display: inline-block; margin-right: 3px; padding: 1px 6px; border-radius: 999px;
+  background: rgba(255, 211, 92, .15); color: #ffd35c;
+  font-size: 10.5px; font-weight: 800; line-height: 1.5; vertical-align: 1px;
+  white-space: nowrap;
+}
+
+/* --- 대기열 순서 바꾸기 · 빼기 --- */
+.queue-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 4px; }
+.queue-bar .queue-head { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v38-qoff {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05);
+  font-size: 11px; font-weight: 800; color: var(--text); white-space: nowrap;
+}
+.v38-qoff .ic { width: 13px; height: 13px; flex: none; }
+.v38-qoff.is-on { color: var(--accent); border-color: rgba(var(--accent-rgb), .5); background: var(--accent-soft); }
+.v38-qoff:disabled { opacity: .55; }
+.queue-tip { flex: none; margin: 0 2px 6px; font-size: 10.5px; color: var(--dim); line-height: 1.4; }
+.q-row-ctl { flex: none; display: inline-flex; align-items: center; }
+.q-btn { width: 30px; height: 38px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); font-size: 11px; font-weight: 800; }
+.q-btn:hover, .q-btn:active { color: #fff; background: rgba(255, 255, 255, .09); }
+.q-btn:disabled { opacity: .25; pointer-events: none; }
+.q-btn.q-x { color: var(--dim); }
+.q-btn.q-x:hover, .q-btn.q-x:active { color: #ff8a8a; background: rgba(255, 120, 120, .12); }
+
+/* --- 스와이프 드래그 미리보기 + 스냅백 --- */
+.np-art-stage { transition: transform .22s var(--ease); will-change: transform; touch-action: pan-y; }
+.np-art-stage.is-swiping { transition: none; }
+#miniOpen { transition: transform .22s var(--ease); touch-action: pan-y; }
+#miniOpen.is-swiping { transition: none; }
+
+/* --- 오프라인 저장 도구 버튼 --- */
+.v38-off-tool.is-on { color: var(--accent); border-color: rgba(var(--accent-rgb), .5); background: var(--accent-soft); }
+.v38-off-tool.is-busy { color: #ffd35c; border-color: rgba(255, 211, 92, .5); background: rgba(255, 211, 92, .1); }
+
+/* --- 보관함: 별점 필터 · 오프라인 저장됨 --- */
+.v38-rate-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px 10px; }
+.v38-filter {
+  height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, .04); font-size: 12px; font-weight: 700; color: var(--muted);
+}
+.v38-filter.is-on { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+.v38-off-meta { margin: 0 2px 8px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.v38-off-remove {
+  flex: none; width: 34px; height: 38px; display: grid; place-items: center;
+  border-radius: 50%; color: var(--dim); font-size: 13px; font-weight: 800;
+}
+.v38-off-remove:hover, .v38-off-remove:active { color: #ff8a8a; background: rgba(255, 120, 120, .12); }
+
+/* --- EQ 시트 안 사운드 FX 블록 --- */
+.v38-fx-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.v38-sheet-sub { margin: 0 0 10px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+.v38-fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.v38-fx-chip {
+  height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, .05); font-size: 12.5px; font-weight: 700; color: var(--text);
+}
+.v38-fx-chip:hover, .v38-fx-chip:active { background: rgba(255, 255, 255, .1); }
+.v38-fx-chip.is-on { color: var(--accent-ink); background: var(--accent); border-color: transparent; box-shadow: 0 6px 18px rgba(var(--accent-rgb), .22); }
+.v38-level-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .045); text-align: left;
+}
+.v38-level-btn .v38-level-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.v38-level-txt strong { font-size: 13.5px; font-weight: 800; color: var(--text); }
+.v38-level-txt small { font-size: 11px; color: var(--muted); }
+.v38-switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 999px; background: rgba(255, 255, 255, .16); transition: background .18s; }
+.v38-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .18s; }
+.v38-level-btn.is-on { border-color: rgba(var(--accent-rgb), .55); background: var(--accent-soft); }
+.v38-level-btn.is-on .v38-switch { background: var(--accent); }
+.v38-level-btn.is-on .v38-switch::after { transform: translateX(18px); }
+
+@media (min-width: 960px) {
+  .np-tools { flex-wrap: wrap; }
+  .np-tool { flex: 0 0 auto; padding: 0 10px; }
+}
+@media (max-width: 959px) {
+  .v38-rate-card { order: 9; }
+  .np-panes { order: 10; }
+  .queue-list .t-share, .queue-list .t-dur { display: none; }
+  .v38-rate-card { padding: 9px 10px; }
+  .v38-star { width: 34px; height: 36px; font-size: 22px; }
+  .v38-memo-input { font-size: 16px; } /* iOS 확대 방지 */
+}
+@media (max-width: 359px) {
+  .v38-star { width: 30px; }
+  .v38-rate-label { display: none; }
+}
 </style>
 </head>
 <body>
@@ -2301,6 +2422,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   <symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 6.2c2.6-2.6 5.4 2.6 9 0s6.4 2.6 9 0v2.3c-2.6 2.6-5.4-2.6-9 0s-6.4 2.6-9 0V6.2zm0 5.2c2.6-2.6 5.4 2.6 9 0s6.4 2.6 9 0v2.3c-2.6 2.6-5.4-2.6-9 0s-6.4 2.6-9 0v-2.3zm0 5.2c2.6-2.6 5.4 2.6 9 0s6.4 2.6 9 0v2.3c-2.6 2.6-5.4-2.6-9 0s-6.4 2.6-9 0v-2.3z"/></symbol>
   <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.9-1.8H16a5 5 0 0 0 5-5c0-3.9-4-6.8-9-6.8zm-4.5 9a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm2.5-4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm2.5 4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></symbol>
   <symbol id="i-card" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v8.6l3.4-3.4 3 3 2.4-2.4L19 17.4V7H5zm10.2 2.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M11 3.2h2v8.9l3.1-3.1 1.4 1.4L12 15.9l-5.5-5.5 1.4-1.4 3.1 3.1V3.2zM5.2 18.6h13.6v2H5.2v-2z"/></symbol>
+  <symbol id="i-fx" viewBox="0 0 24 24"><path d="M3 11h3.2l1.6-5.6L10.6 18l2.2-9 1.6 4.4L16 11h5v2h-6.1l-1.4-2.2L11 21.5 8.3 7.8 7.6 13H3v-2z"/></symbol>
 </svg>
 
 <div class="app" id="app">
@@ -2434,6 +2557,30 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       <div id="libraryIndex">
         <div class="page-head v34-page-head"><div><h1>보관함</h1><p class="page-sub" id="librarySub">좋아요한 곡과 나만의 플레이리스트</p></div><button type="button" class="v34-theme-btn" id="themeBtn" aria-haspopup="dialog" aria-controls="themeSheet" aria-label="컬러 테마 바꾸기"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span>테마</span></button></div>
         <div class="lib-stats" id="libStats" aria-label="내 활동 요약"></div>
+        <!-- [v38] 별점 모아 듣기 -->
+        <section class="lib-card v38-rate-lib" aria-labelledby="rateTitle">
+          <div class="lib-card-head">
+            <h2 id="rateTitle">⭐ 별점 모아 듣기 <small id="rateCount">0곡</small></h2>
+            <div class="lib-card-actions" id="rateActions"></div>
+          </div>
+          <div class="v38-rate-filters" id="rateFilters" role="group" aria-label="별점 필터">
+            <button type="button" class="v38-filter is-on" data-rate-filter="all" aria-pressed="true">전체</button>
+            <button type="button" class="v38-filter" data-rate-filter="5" aria-pressed="false">5★만</button>
+            <button type="button" class="v38-filter" data-rate-filter="4" aria-pressed="false">4★ 이상</button>
+            <button type="button" class="v38-filter" data-rate-filter="3" aria-pressed="false">3★ 이상</button>
+            <button type="button" class="v38-filter" data-rate-filter="memo" aria-pressed="false">메모 있음</button>
+          </div>
+          <ol class="tracks no-art lib-tracks" id="rateList" data-row-ctx="rated"></ol>
+        </section>
+        <!-- [v38] 오프라인 저장됨 -->
+        <section class="lib-card v38-off-lib" aria-labelledby="offTitle">
+          <div class="lib-card-head">
+            <h2 id="offTitle">📶 오프라인 저장됨 <small id="offCount">0곡</small></h2>
+            <div class="lib-card-actions" id="offActions"></div>
+          </div>
+          <p class="v38-off-meta" id="offMeta">오프라인 저장한 곡이 없어요.</p>
+          <ol class="tracks no-art lib-tracks" id="offList" data-row-ctx="offline"></ol>
+        </section>
         <section class="lib-card" aria-labelledby="likedTitle">
           <div class="lib-card-head">
             <h2 id="likedTitle">❤️ 좋아요한 곡 <small id="likedCount">0곡</small></h2>
@@ -2569,9 +2716,11 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         </div>
         <div class="np-tools" role="group" aria-label="플레이어 도구">
           <button type="button" class="np-tool" id="npEqBtn" aria-haspopup="dialog" aria-controls="eqSheet"><svg class="ic" aria-hidden="true"><use href="#i-eq"></use></svg><span>EQ</span></button>
+          <button type="button" class="np-tool" id="npFxBtn" aria-haspopup="dialog" aria-controls="eqSheet" aria-label="사운드 FX (누르면 설정)"><svg class="ic" aria-hidden="true"><use href="#i-fx"></use></svg><span>FX</span></button>
           <button type="button" class="np-tool" id="npSleepBtn" aria-haspopup="dialog" aria-controls="sleepSheet"><svg class="ic" aria-hidden="true"><use href="#i-moon"></use></svg><span id="npSleepTxt">취침</span></button>
           <button type="button" class="np-tool" id="npSpeedBtn" aria-haspopup="dialog" aria-controls="speedSheet"><span id="npSpeedTxt">1.0x</span><span>배속</span></button>
           <button type="button" class="np-tool" id="npCrossBtn" aria-haspopup="dialog" aria-controls="crossSheet" aria-label="크로스페이드 꺼짐 (누르면 설정)"><svg class="ic" aria-hidden="true"><use href="#i-cross"></use></svg><span id="npCrossTxt">전환</span></button>
+          <button type="button" class="np-tool v38-off-tool" id="npOffBtn" aria-label="오프라인 저장" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg><span id="npOffTxt">오프라인 저장</span></button>
           <button type="button" class="np-tool" id="npPlBtn" aria-haspopup="dialog" aria-controls="plPickSheet"><span class="np-tool-plus" aria-hidden="true">＋</span><span>플리 담기</span></button>
         </div>
         <div class="np-actions">
@@ -2583,6 +2732,21 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
           </div>
           <span class="np-actions-spacer" aria-hidden="true"></span>
         </div>
+        <!-- [v38] 곡별 별점 · 한줄 메모 (히어로 아래 스크롤 영역, 도구 알약 바로 아래) -->
+        <div class="v38-rate-card" id="npRateCard">
+          <div class="v38-rate-row">
+            <span class="v38-rate-label">내 별점</span>
+            <div class="v38-stars" id="npStars" role="group" aria-label="곡 별점 (별을 누르면 저장, 같은 별을 다시 누르면 지움)">
+              <button type="button" class="v38-star" data-rate-star="1" aria-label="1점" aria-pressed="false">★</button>
+              <button type="button" class="v38-star" data-rate-star="2" aria-label="2점" aria-pressed="false">★</button>
+              <button type="button" class="v38-star" data-rate-star="3" aria-label="3점" aria-pressed="false">★</button>
+              <button type="button" class="v38-star" data-rate-star="4" aria-label="4점" aria-pressed="false">★</button>
+              <button type="button" class="v38-star" data-rate-star="5" aria-label="5점" aria-pressed="false">★</button>
+            </div>
+            <span class="v38-rate-saved" id="npRateSaved" aria-live="polite"></span>
+          </div>
+          <input type="text" class="v38-memo-input" id="npMemo" maxlength="120" placeholder="한줄 메모… (예: 새벽 드라이브에 듣기)" aria-label="이 곡 한줄 메모" autocomplete="off" enterkeyhint="done">
+        </div>
         <div class="np-panes">
           <div class="np-pane" id="npPaneLyrics" role="tabpanel" aria-labelledby="npTabLyrics">
             <div class="ly-tools" id="lyTools"><button type="button" class="ly-card-btn" id="npCardBtn" aria-haspopup="dialog" aria-controls="lyCardModal"><svg class="ic" aria-hidden="true"><use href="#i-card"></use></svg><span>가사 카드</span></button></div>
@@ -2590,7 +2754,11 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
             <button type="button" class="follow-btn" id="followBtn" hidden>가사 따라가기</button>
           </div>
           <div class="np-pane" id="npPaneQueue" role="tabpanel" aria-labelledby="npTabQueue" hidden>
-            <p class="queue-head" id="queueHead">재생목록</p>
+            <div class="queue-bar">
+              <p class="queue-head" id="queueHead">재생목록</p>
+              <button type="button" class="v38-qoff" id="qOffAll" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg><span id="qOffAllTxt">이 플리 전체 저장</span></button>
+            </div>
+            <p class="queue-tip">▲ ▼ 로 순서를 바꾸고 ✕ 로 대기열에서 빼요 · 지금 재생은 그대로 이어져요</p>
             <ol class="tracks no-art queue-list" id="queueList" data-row-ctx="queue"></ol>
           </div>
         </div>
@@ -2649,6 +2817,20 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       <div class="eq-band is-zero"><label for="eq2">910Hz</label><input type="range" class="eq-slider" id="eq2" data-eq-band="2" min="-12" max="12" step="1" value="0" aria-label="910Hz"><output class="eq-val" id="eqVal2" for="eq2">0 dB</output></div>
       <div class="eq-band is-zero"><label for="eq3">3.6kHz</label><input type="range" class="eq-slider" id="eq3" data-eq-band="3" min="-12" max="12" step="1" value="0" aria-label="3.6kHz"><output class="eq-val" id="eqVal3" for="eq3">0 dB</output></div>
       <div class="eq-band is-zero"><label for="eq4">14kHz</label><input type="range" class="eq-slider" id="eq4" data-eq-band="4" min="-12" max="12" step="1" value="0" aria-label="14kHz"><output class="eq-val" id="eqVal4" for="eq4">0 dB</output></div>
+    </div>
+    <!-- [v38] 사운드 FX: 808 베이스 부스트 · 이어폰 공간감 · 볼륨 자동 맞춤 -->
+    <div class="v38-fx-block" id="fxBlock">
+      <h3 class="v38-sheet-sub">🔊 사운드 FX</h3>
+      <div class="v38-fx-chips" id="fxPresetChips" role="group" aria-label="사운드 프리셋">
+        <button type="button" class="v38-fx-chip is-on" data-fx-preset="off" aria-pressed="true">기본 (OFF)</button>
+        <button type="button" class="v38-fx-chip" data-fx-preset="bass808" aria-pressed="false">808 베이스 부스트</button>
+        <button type="button" class="v38-fx-chip" data-fx-preset="space" aria-pressed="false">이어폰 공간감</button>
+      </div>
+      <button type="button" class="v38-level-btn" id="fxLevelBtn" data-fx-leveling aria-pressed="false">
+        <span class="v38-level-txt"><strong>볼륨 자동 맞춤</strong><small>곡마다 들쭉날쭉한 소리를 고르게 맞춰요</small></span>
+        <span class="v38-switch" aria-hidden="true"></span>
+      </button>
+      <p class="eq-hint">기본 상태에서는 Web Audio를 쓰지 않아 화면이 꺼져도 안정적으로 재생돼요. 사운드 FX·EQ·볼륨 자동 맞춤을 켤 때만 소리에 붙고, 일부 기기의 화면 꺼짐 재생은 제한될 수 있어요.</p>
     </div>
     <p class="eq-hint">EQ를 켠 상태에서는 일부 기기의 백그라운드 재생이 제한될 수 있어요. 끄면 기본 재생으로 돌아가요.</p>
   </div>
@@ -18848,6 +19030,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         else b.removeAttribute('aria-current');
       }
     }
+    if (typeof v38UpdateRowStars === 'function') v38UpdateRowStars();
     if (typeof updateLikeUI === 'function') updateLikeUI();
   }
   function albumCardHTML(key) {
@@ -19713,8 +19896,18 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (!queueList) return;
     var ids = contextIds();
     queueHead.textContent = contextLabel() + ' · ' + ids.length + '곡';
-    queueList.innerHTML = ids.map(function (idx, n) { return rowHTML(idx, pad2(n + 1), 'artist-album'); }).join('');
+    /* [v38] 대기열 행마다 ▲ ▼ 순서 이동 · ✕ 빼기 버튼 (터치 기기에도 확실한 버튼 방식) */
+    queueList.innerHTML = ids.map(function (idx, n) {
+      var row = rowHTML(idx, pad2(n + 1), 'artist-album');
+      var ctl = '<span class="q-row-ctl">'
+        + '<button type="button" class="q-btn" data-q-up="' + n + '"' + (n === 0 ? ' disabled' : '') + ' aria-label="' + esc(TRACKS[idx].title + ' 위로 이동') + '">▲</button>'
+        + '<button type="button" class="q-btn" data-q-down="' + n + '"' + (n === ids.length - 1 ? ' disabled' : '') + ' aria-label="' + esc(TRACKS[idx].title + ' 아래로 이동') + '">▼</button>'
+        + '<button type="button" class="q-btn q-x" data-q-remove="' + n + '" aria-label="' + esc(TRACKS[idx].title + ' 대기열에서 빼기') + '">✕</button>'
+        + '</span>';
+      return row.replace(/<\/li>$/, ctl + '</li>');
+    }).join('');
     renderTrackStates();
+    if (typeof v38UpdateOfflineUI === 'function') v38UpdateOfflineUI();
   }
   function openNowPlaying(tab) {
     if (tab) npTab = tab;
@@ -19729,6 +19922,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (typeof updateSleepUI === 'function') updateSleepUI();
     if (typeof updateSpeedUI === 'function') updateSpeedUI();
     if (typeof updateAbUI === 'function') updateAbUI();
+    if (typeof v38SyncNowPlaying === 'function') v38SyncNowPlaying();
+    if (typeof v38UpdateOfflineUI === 'function') v38UpdateOfflineUI();
     if (typeof placeLyHint === 'function') placeLyHint();
     if (typeof startViz === 'function') startViz();
     setTimeout(function () {
@@ -19770,6 +19965,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     npAlbumLabel.textContent = album;
     pbDur.textContent = t.durText;
     npDur.textContent = t.durText;
+    if (typeof v38SyncNowPlaying === 'function') v38SyncNowPlaying();
     renderTrackStates();
     renderLyrics(t);
     /* [v32-perf] 곡이 바뀔 때마다 재생목록 전체(최대 366줄)를 다시 그리지 않는다.
@@ -20246,6 +20442,10 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       setContext('custom', null, likedIndices(), '좋아요한 곡');
     } else if (ctx === 'top10') {
       setContext('custom', null, topIndices(10).map(function (x) { return x.idx; }), '내가 많이 들은 TOP 10');
+    } else if (ctx === 'offline') {
+      setContext('custom', null, (typeof v38OfflineIndices === 'function' ? v38OfflineIndices() : []), '오프라인 저장됨');
+    } else if (ctx === 'rated') {
+      setContext('custom', null, (typeof v38RatedIndices === 'function' ? v38RatedIndices() : []), (typeof v38RateContextLabel === 'function' ? v38RateContextLabel() : '별점 모아 듣기'));
     } else if (ctx === 'playlist') {
       var pl = findPlaylist(holder.getAttribute('data-row-key'));
       if (pl) setContext('custom', null, plIndices(pl), pl.name);
@@ -21413,6 +21613,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     }
     var sub = $('librarySub');
     if (sub) sub.textContent = '좋아요 ' + likes.length + '곡 · 플레이리스트 ' + playlists.length + '개 · 누적 재생 ' + totalPlays() + '회';
+    if (typeof v38RenderLibrary === 'function') v38RenderLibrary();
     renderTrackStates();
     updateLikeUI();
     if (plDetailId) renderPlaylistDetail(plDetailId);
@@ -21529,18 +21730,70 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         prev = f;
         filters.push(f);
       }
+      /* [v38] 사운드 FX 노드 체인 (모두 기본 0 dB/투명):
+         EQ 5밴드 → 808 서브 lowshelf → 808 펀치 peaking → 에어 highshelf
+           → dry ─┐
+           → delayA → panA → wetA ─┼→ trim → compressor(볼륨 자동 맞춤) → makeup → analyser → destination
+           → delayB → panB → wetB ─┘ */
+      var sub = ctx.createBiquadFilter();
+      sub.type = 'lowshelf'; sub.frequency.value = 72; sub.gain.value = 0;
+      prev.connect(sub); prev = sub;
+      var punch = ctx.createBiquadFilter();
+      punch.type = 'peaking'; punch.frequency.value = 170;
+      if (typeof punch.Q === 'object') punch.Q.value = 0.9;
+      punch.gain.value = 0;
+      prev.connect(punch); prev = punch;
+      var air = ctx.createBiquadFilter();
+      air.type = 'highshelf'; air.frequency.value = 3800; air.gain.value = 0;
+      prev.connect(air);
+      var branch = air;
+
+      var trim = ctx.createGain(); trim.gain.value = 1;
+      var dry = ctx.createGain(); dry.gain.value = 1;
+      branch.connect(dry); dry.connect(trim);
+
+      var wetA = null, wetB = null, delayA = null, delayB = null, panA = null, panB = null;
+      if (typeof ctx.createDelay === 'function' && typeof ctx.createGain === 'function') {
+        delayA = ctx.createDelay(0.08); delayA.delayTime.value = 0.013;
+        wetA = ctx.createGain(); wetA.gain.value = 0;
+        if (typeof ctx.createStereoPanner === 'function') {
+          panA = ctx.createStereoPanner(); panA.pan.value = -0.7;
+          delayA.connect(panA); panA.connect(wetA);
+        } else { delayA.connect(wetA); }
+        branch.connect(delayA); wetA.connect(trim);
+
+        delayB = ctx.createDelay(0.08); delayB.delayTime.value = 0.021;
+        wetB = ctx.createGain(); wetB.gain.value = 0;
+        if (typeof ctx.createStereoPanner === 'function') {
+          panB = ctx.createStereoPanner(); panB.pan.value = 0.7;
+          delayB.connect(panB); panB.connect(wetB);
+        } else { delayB.connect(wetB); }
+        branch.connect(delayB); wetB.connect(trim);
+      }
+      /* [v38] 볼륨 자동 맞춤 컴프레서 — 꺼져 있으면 threshold 0 · ratio 1로 소리를 거의 그대로 통과시킨다 */
+      var comp = null, makeup = ctx.createGain(); makeup.gain.value = 1;
+      var tail = trim;
+      if (typeof ctx.createDynamicsCompressor === 'function') {
+        comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = 0; comp.knee.value = 0; comp.ratio.value = 1;
+        comp.attack.value = 0.004; comp.release.value = 0.22;
+        trim.connect(comp); comp.connect(makeup); tail = makeup;
+      } else {
+        trim.connect(makeup); tail = makeup;
+      }
       var an = null;
       if (typeof ctx.createAnalyser === 'function') {
         an = ctx.createAnalyser();
         an.fftSize = 128;
         an.smoothingTimeConstant = 0.78;
-        prev.connect(an);
+        tail.connect(an);
         an.connect(ctx.destination);
       } else {
-        prev.connect(ctx.destination);
+        tail.connect(ctx.destination);
       }
-      var g = { src: src, filters: filters, analyser: an };
+      var g = { src: src, filters: filters, sub: sub, punch: punch, air: air, dry: dry, wetA: wetA, wetB: wetB, trim: trim, comp: comp, makeup: makeup, analyser: an };
       eqGraphs.set(el, g);
+      if (typeof applyFxTo === 'function') applyFxTo(el);
       return g;
     } catch (e) {
       return null;
@@ -21563,20 +21816,24 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (!audioCtx) return;
     try { if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') { var p = audioCtx.resume(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
   }
+  function fxNeedsGraph() {
+    return (typeof fxActive === 'function') ? fxActive() : false;
+  }
   function ensureGraphForPlay(el) {
     if (!el) return;
-    if (eqState.on) {
+    var need = eqState.on || fxNeedsGraph();
+    if (need) {
       var g = eqGraphs ? eqGraphs.get(el) : null;
       /* [v36] 화면 꺼짐 상태에서 처음 쓰는 요소에 그래프를 새로 만들면
          suspended AudioContext에 소리가 묶여 무음이 될 수 있다.
          백그라운드에서는 그래프 없이 기본 경로로 재생하고, 화면이 돌아오면 다시 붙인다. */
       if (!g && document.hidden) return;
       if (!g) g = attachEqGraph(el);
-      if (g) { resumeAudioCtx(); applyEqGainsTo(el); }
+      if (g) { resumeAudioCtx(); applyEqGainsTo(el); if (typeof applyFxTo === 'function') applyFxTo(el); }
       return;
     }
-    // EQ가 꺼져 있어도 예전에 EQ를 켰던 요소에는 그래프가 이미 붙어 있다 — 0 dB로 통과시키고 ctx를 살려 둔다
-    if (eqGraphs && eqGraphs.has(el)) { resumeAudioCtx(); applyEqGainsTo(el); }
+    // EQ·사운드 FX가 모두 꺼져 있어도 예전에 그래프를 붙였던 요소에는 0 dB/투명으로 통과시키고 ctx를 살려 둔다
+    if (eqGraphs && eqGraphs.has(el)) { resumeAudioCtx(); applyEqGainsTo(el); if (typeof applyFxTo === 'function') applyFxTo(el); }
   }
   function saveEq() { writeLS(STORE_EQ, JSON.stringify({ on: eqState.on, preset: eqState.preset, gains: eqState.gains })); }
   function selectEqPreset(key) {
@@ -21633,6 +21890,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       btn.classList.toggle('is-on', !!eqState.on);
       btn.setAttribute('aria-label', eqState.on ? ('EQ 켜짐 · ' + EQ_PRESETS[eqState.preset].label + ' (누르면 설정)') : 'EQ 꺼짐 (누르면 설정)');
     }
+    if (typeof v38SyncToolStates === 'function') v38SyncToolStates();
   }
 
   /* ---------- 🌊 풀스크린 비주얼라이저 (AnalyserNode FFT 또는 비트 스타일 낙하산) ---------- */
@@ -22628,6 +22886,745 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   }
 
   /* ============================================================
+     [v38] 4종 기능 강화 — 오프라인 저장 · 커버/미니바 스와이프 · 대기열 순서/빼기 · 별점·메모 · 사운드 FX
+     - wnp_offline_v1 + Cache API 'wnp-audio-offline-v1' : 오프라인 곡 저장 (sw.js 가 Range 206으로 서빙)
+     - wnp_ratings_v1 : 곡별 별점(0~5) + 한줄 메모(최대 120자), 좋아요와 같이 곡 id 기준
+     - wnp_audio_fx_v1 : 808 베이스 부스트 · 이어폰 공간감 · 볼륨 자동 맞춤
+     - 기본(전부 OFF)에서는 AudioContext를 절대 만들지 않는다 (v36 배경 재생 가드 유지)
+     ============================================================ */
+  var STORE_OFFLINE = 'wnp_offline_v1';
+  var STORE_RATINGS = 'wnp_ratings_v1';
+  var STORE_AUDIO_FX = 'wnp_audio_fx_v1';
+  var AUDIO_CACHE_NAME = 'wnp-audio-offline-v1';
+
+  var offlineItems = {};     // { trackId: { id, url, bytes, savedAt } }
+  var offlineBusy = {};      // { trackId: 0~99 }
+  var offlineAllBusy = false;
+  var v38EstText = '';
+  var v38EstAsked = false;
+  var v38Ready = false;
+
+  var ratings = {};          // { trackId: { r: 0~5, m: '메모', at: 시각 } }
+  var memoPending = null;
+  var memoTimer = 0;
+  var v38MemoFor = '';
+  var v38SavedTimer = 0;
+  var rateFilter = 'all';    // 'all' | '5' | '4' | '3' | 'memo'
+
+  var FX_PRESETS = {
+    off:     { label: '기본 (OFF)' },
+    bass808: { label: '808 베이스 부스트' },
+    space:   { label: '이어폰 공간감' }
+  };
+  var fxState = { preset: 'off', leveling: false };
+
+  function v38FmtMB(bytes) {
+    var b = Number(bytes) || 0;
+    if (b >= 1073741824) return (b / 1073741824).toFixed(1) + ' GB';
+    if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(b / 1024)) + ' KB';
+  }
+
+  /* ---------- ⭐ 별점 · 한줄 메모 ---------- */
+  function v38LoadRatings() {
+    var raw = safeParse(readLS(STORE_RATINGS), null);
+    ratings = {};
+    if (!raw || typeof raw !== 'object') return;
+    for (var id in raw) {
+      if (!Object.prototype.hasOwnProperty.call(raw, id)) continue;
+      var it = raw[id];
+      if (!it || typeof it !== 'object') continue;
+      var r = Math.max(0, Math.min(5, Math.round(Number(it.r) || 0)));
+      var m = typeof it.m === 'string' ? it.m.trim().slice(0, 120) : '';
+      if (r > 0 || m) ratings[id] = { r: r, m: m, at: Number(it.at) || Date.now() };
+    }
+  }
+  function v38SaveRatings() { writeLS(STORE_RATINGS, JSON.stringify(ratings)); }
+  function v38RatingOf(id) { return (id && ratings[id]) ? ratings[id] : null; }
+  function v38ShowSaved(txt) {
+    var el = $('npRateSaved');
+    if (!el) return;
+    el.textContent = txt || '저장됨';
+    el.classList.add('is-show');
+    if (v38SavedTimer) clearTimeout(v38SavedTimer);
+    v38SavedTimer = setTimeout(function () { el.classList.remove('is-show'); }, 1500);
+  }
+  function v38SetRating(id, r) {
+    if (!id) return;
+    var cur = ratings[id] || { r: 0, m: '', at: 0 };
+    cur.r = Math.max(0, Math.min(5, r | 0));
+    if (!cur.r && !cur.m) delete ratings[id];
+    else { cur.at = Date.now(); ratings[id] = cur; }
+    v38SaveRatings();
+    v38SyncNowPlaying();
+    v38RefreshRatingViews();
+    v38ShowSaved(cur.r ? ('★ ' + cur.r + ' 저장됨') : '별점 지움');
+  }
+  function v38SetMemo(id, text) {
+    if (!id) return;
+    var cur = ratings[id] || { r: 0, m: '', at: 0 };
+    cur.m = String(text == null ? '' : text).trim().slice(0, 120);
+    if (!cur.r && !cur.m) delete ratings[id];
+    else { cur.at = Date.now(); ratings[id] = cur; }
+    v38SaveRatings();
+    v38RefreshRatingViews();
+    if (TRACKS[current] && id === TRACKS[current].id) v38ShowSaved('저장됨');
+  }
+  function v38FlushMemo() {
+    if (memoTimer) { clearTimeout(memoTimer); memoTimer = 0; }
+    if (!memoPending) return;
+    var p = memoPending;
+    memoPending = null;
+    v38SetMemo(p.id, p.val);
+    var el = $('npMemo');
+    if (el && TRACKS[current] && p.id === TRACKS[current].id && document.activeElement !== el) {
+      el.value = ratings[p.id] ? (ratings[p.id].m || '') : '';
+    }
+  }
+  function v38SyncNowPlaying() {
+    var t = TRACKS[current];
+    if (!t) return;
+    if (v38MemoFor && v38MemoFor !== t.id && memoPending && memoPending.id === v38MemoFor) v38FlushMemo();
+    var rt = ratings[t.id] || null;
+    var r = rt ? (rt.r || 0) : 0;
+    var stars = document.querySelectorAll('#npStars .v38-star');
+    for (var i = 0; i < stars.length; i++) {
+      var v = parseInt(stars[i].getAttribute('data-rate-star'), 10) || 0;
+      stars[i].classList.toggle('is-on', v <= r);
+      stars[i].setAttribute('aria-pressed', v === r ? 'true' : 'false');
+    }
+    var memoEl = $('npMemo');
+    if (memoEl && (v38MemoFor !== t.id || document.activeElement !== memoEl)) {
+      memoEl.value = rt ? (rt.m || '') : '';
+    }
+    v38MemoFor = t.id;
+  }
+  function v38UpdateRowStars() {
+    var rows = document.querySelectorAll('.track[data-idx]');
+    for (var i = 0; i < rows.length; i++) {
+      var idx = parseInt(rows[i].getAttribute('data-idx'), 10);
+      var t = TRACKS[idx];
+      if (!t) continue;
+      var rt = ratings[t.id];
+      var nameEl = rows[i].querySelector('.t-name');
+      if (!nameEl) continue;
+      var host = rows[i].querySelector('.t-side') || nameEl;
+      var badge = host.querySelector('.v38-row-star');
+      if (rt && (rt.r > 0 || rt.m)) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'v38-row-star';
+          if (host === nameEl) nameEl.appendChild(badge); else host.insertBefore(badge, host.firstChild);
+        }
+        badge.textContent = rt.r > 0 ? ('★ ' + rt.r) : '★';
+        badge.title = rt.m ? ('메모: ' + rt.m) : ('별점 ' + rt.r);
+        badge.setAttribute('aria-label', badge.title);
+      } else if (badge && badge.parentNode) {
+        badge.parentNode.removeChild(badge);
+      }
+    }
+  }
+  function v38RatedIndices() {
+    var out = [];
+    for (var i = 0; i < TRACKS.length; i++) {
+      var rt = ratings[TRACKS[i].id];
+      if (!rt) continue;
+      if (rateFilter === 'memo') { if (!rt.m) continue; }
+      else if (rateFilter === 'all') { if (!(rt.r > 0 || rt.m)) continue; }
+      else {
+        var min = parseInt(rateFilter, 10) || 0;
+        if (!(rt.r >= min)) continue;
+      }
+      out.push(i);
+    }
+    out.sort(function (a, b) {
+      var ra = ratings[TRACKS[a].id] || {}, rb = ratings[TRACKS[b].id] || {};
+      var d = (rb.r || 0) - (ra.r || 0);
+      if (d) return d;
+      var da = ra.at || 0, db = rb.at || 0;
+      if (db !== da) return db - da;
+      return a - b;
+    });
+    return out;
+  }
+  function v38RateContextLabel() {
+    if (rateFilter === 'memo') return '별점 모아 듣기 · 메모 있음';
+    if (rateFilter === 'all') return '별점 모아 듣기';
+    return '별점 모아 듣기 · ' + rateFilter + '★ 이상';
+  }
+  function v38RenderRateLib() {
+    var list = $('rateList');
+    if (!list) return;
+    var all = v38RatedIndices();
+    var cnt = $('rateCount');
+    if (cnt) cnt.textContent = all.length + '곡';
+    var filters = document.querySelectorAll('[data-rate-filter]');
+    for (var f = 0; f < filters.length; f++) {
+      var onF = filters[f].getAttribute('data-rate-filter') === rateFilter;
+      filters[f].classList.toggle('is-on', onF);
+      filters[f].setAttribute('aria-pressed', onF ? 'true' : 'false');
+    }
+    var actions = $('rateActions');
+    if (actions) {
+      actions.innerHTML = all.length
+        ? '<button type="button" class="btn btn-primary btn-sm" data-play-rated>' + icon('play') + '순서대로 재생</button>'
+        : '';
+    }
+    if (all.length) {
+      list.innerHTML = all.map(function (idx, n) { return rowHTML(idx, pad2(n + 1), 'artist-album'); }).join('');
+      var rows = list.querySelectorAll('.track[data-idx]');
+      for (var i = 0; i < rows.length; i++) {
+        var idx2 = parseInt(rows[i].getAttribute('data-idx'), 10);
+        var rt2 = ratings[TRACKS[idx2].id] || {};
+        var meta = rows[i].querySelector('.t-meta');
+        if (meta && rt2.m) meta.textContent = meta.textContent + ' · ✎ ' + rt2.m;
+      }
+    } else {
+      var msg = rateFilter === 'memo' ? '아직 메모를 남긴 곡이 없어' : (rateFilter === 'all' ? '아직 별점을 남긴 곡이 없어' : '이 별점 이상인 곡이 없어');
+      list.innerHTML = '<li class="lib-empty"><strong>' + msg + '</strong>지금 재생 화면에서 별점(★)과 한줄 메모를 남기면 여기에 모여요.</li>';
+    }
+  }
+  function v38RefreshRatingViews() {
+    v38UpdateRowStars();
+    v38RenderRateLib();
+    if (typeof v38UpdateRowStars === 'function' && currentView === 'library') { /* renderLibrary 가 다음 전환에서도 갱신 */ }
+  }
+
+  /* ---------- 📶 오프라인 곡 저장 ---------- */
+  function v38LoadOfflineMeta() {
+    var raw = safeParse(readLS(STORE_OFFLINE), null);
+    offlineItems = {};
+    if (!raw || typeof raw !== 'object') return;
+    for (var id in raw) {
+      if (!Object.prototype.hasOwnProperty.call(raw, id)) continue;
+      var it = raw[id];
+      if (!it || typeof it !== 'object') continue;
+      var tid = String(it.id || id);
+      var idx = trackIndexById(tid);
+      if (idx < 0) continue;
+      offlineItems[tid] = {
+        id: tid,
+        url: String(it.url || absUrl(TRACKS[idx].src)),
+        bytes: Math.max(0, Number(it.bytes) || 0),
+        savedAt: Number(it.savedAt) || Date.now()
+      };
+    }
+  }
+  function v38SaveOfflineMeta() { writeLS(STORE_OFFLINE, JSON.stringify(offlineItems)); }
+  function v38OfflineIndices() {
+    var out = [];
+    for (var i = 0; i < TRACKS.length; i++) if (offlineItems[TRACKS[i].id]) out.push(i);
+    return out;
+  }
+  function v38OfflineBytes() {
+    var s = 0;
+    for (var id in offlineItems) if (Object.prototype.hasOwnProperty.call(offlineItems, id)) s += offlineItems[id].bytes || 0;
+    return s;
+  }
+  function v38ReconcileOffline() {
+    if (!('caches' in window)) return;
+    try {
+      caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+        return cache.keys().then(function (reqs) {
+          var have = {}, urlToTid = {};
+          for (var i = 0; i < reqs.length; i++) have[reqs[i].url] = 1;
+          for (var t = 0; t < TRACKS.length; t++) urlToTid[absUrl(TRACKS[t].src)] = TRACKS[t].id;
+          var changed = false, pending = [];
+          var ids = Object.keys(offlineItems);
+          for (var k = 0; k < ids.length; k++) {
+            var it = offlineItems[ids[k]];
+            var idx = trackIndexById(ids[k]);
+            var url = it.url || (idx >= 0 ? absUrl(TRACKS[idx].src) : '');
+            if (!url || !have[url]) { delete offlineItems[ids[k]]; changed = true; }
+            else if (it.url !== url) { it.url = url; changed = true; }
+          }
+          for (var j = 0; j < reqs.length; j++) {
+            var u = reqs[j].url;
+            var tid = urlToTid[u];
+            if (!tid || offlineItems[tid]) continue;
+            offlineItems[tid] = { id: tid, url: u, bytes: 0, savedAt: Date.now() };
+            changed = true;
+            (function (id, url) {
+              pending.push(cache.match(url).then(function (r) { return r ? r.blob() : null; }).then(function (b) {
+                if (b && offlineItems[id]) offlineItems[id].bytes = b.size || 0;
+              }).catch(function () {}));
+            })(tid, u);
+          }
+          return Promise.all(pending).then(function () {
+            if (changed) v38SaveOfflineMeta();
+            v38UpdateOfflineUI();
+          });
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function v38SaveOffline(idx, opts) {
+    var t = TRACKS[idx];
+    if (!t) return Promise.resolve(false);
+    if (offlineItems[t.id]) return Promise.resolve(true);
+    if (offlineBusy[t.id] !== undefined) return Promise.resolve(false);
+    if (!('caches' in window) || !window.fetch) {
+      toast('이 브라우저는 오프라인 저장을 지원하지 않아');
+      return Promise.resolve(false);
+    }
+    var url = absUrl(t.src);
+    var silent = !!(opts && opts.silent);
+    offlineBusy[t.id] = 0;
+    v38UpdateOfflineUI();
+    return fetch(url, { cache: 'force-cache' }).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : '?'));
+      var total = Number(res.headers.get('content-length')) || 0;
+      if (!res.body || typeof res.body.getReader !== 'function') {
+        return res.arrayBuffer().then(function (buf) { return buf; });
+      }
+      var reader = res.body.getReader();
+      var chunks = [], got = 0;
+      function pump() {
+        return reader.read().then(function (step) {
+          if (step.done) {
+            var out = new Uint8Array(got), off = 0;
+            for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
+            return out.buffer;
+          }
+          chunks.push(step.value);
+          got += step.value.byteLength;
+          if (total > 0) {
+            offlineBusy[t.id] = Math.min(99, Math.round(got / total * 100));
+            if (idx === current) v38UpdateOfflineUI();
+          }
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function (buf) {
+      var bytes = (buf && buf.byteLength) || 0;
+      var stored = new Response(buf, {
+        status: 200, statusText: 'OK',
+        headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(bytes), 'Accept-Ranges': 'bytes' }
+      });
+      return caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+        return cache.put(url, stored);
+      }).then(function () {
+        offlineItems[t.id] = { id: t.id, url: url, bytes: bytes, savedAt: Date.now() };
+        v38SaveOfflineMeta();
+        delete offlineBusy[t.id];
+        v38UpdateOfflineUI();
+        if (!silent) toast('오프라인 저장됨 · ' + t.title + ' (' + v38FmtMB(bytes) + ')');
+        return true;
+      });
+    }).catch(function (err) {
+      delete offlineBusy[t.id];
+      v38UpdateOfflineUI();
+      var quota = err && (err.name === 'QuotaExceededError' || /quota/i.test(String(err.message || '')));
+      if (!silent) toast(quota ? '저장 공간이 부족해서 오프라인 저장을 못 했어' : '오프라인 저장 실패 — 네트워크를 확인해 줘');
+      return false;
+    });
+  }
+  function v38RemoveOffline(id, silent) {
+    var it = offlineItems[id];
+    if (!it) return Promise.resolve(false);
+    var idx = trackIndexById(id);
+    var t = idx >= 0 ? TRACKS[idx] : null;
+    delete offlineItems[id];
+    v38SaveOfflineMeta();
+    v38UpdateOfflineUI();
+    if (t && !silent) toast('오프라인 저장 해제 · ' + t.title);
+    if (!('caches' in window)) return Promise.resolve(true);
+    var url = it.url || (t ? absUrl(t.src) : '');
+    return caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+      return cache.delete(url);
+    }).catch(function () {}).then(function () { return true; });
+  }
+  function v38ClearOffline() {
+    if (!Object.keys(offlineItems).length) return;
+    offlineItems = {};
+    v38SaveOfflineMeta();
+    v38UpdateOfflineUI();
+    toast('오프라인 저장 곡을 모두 지웠어');
+    if (!('caches' in window)) return;
+    try {
+      caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+        return cache.keys().then(function (reqs) {
+          return Promise.all(reqs.map(function (r) { return cache.delete(r); }));
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function v38ToggleOfflineCurrent() {
+    var t = TRACKS[current];
+    if (!t) return;
+    if (offlineBusy[t.id] !== undefined) return;
+    if (offlineItems[t.id]) v38RemoveOffline(t.id, false);
+    else v38SaveOffline(current, null);
+  }
+  function v38ToggleOfflineContext() {
+    if (offlineAllBusy) return;
+    var ids = contextIds();
+    if (!ids.length) return;
+    var label = contextLabel();
+    var saved = ids.filter(function (idx) { return !!offlineItems[TRACKS[idx].id]; });
+    if (saved.length === ids.length) {
+      offlineAllBusy = true;
+      v38UpdateOfflineUI();
+      Promise.all(ids.map(function (idx) { return v38RemoveOffline(TRACKS[idx].id, true); })).then(function () {
+        offlineAllBusy = false;
+        v38UpdateOfflineUI();
+        toast(label + ' 오프라인 저장 해제 · ' + ids.length + '곡');
+      });
+      return;
+    }
+    var missing = ids.filter(function (idx) { return !offlineItems[TRACKS[idx].id]; });
+    if (missing.length > 20) {
+      var ok = true;
+      try { ok = window.confirm(label + ' ' + missing.length + '곡(약 ' + v38FmtMB(missing.length * 3500000) + ')을 오프라인 저장할까? 저장 공간을 많이 써.'); } catch (e) { ok = false; }
+      if (!ok) return;
+    }
+    offlineAllBusy = true;
+    v38UpdateOfflineUI();
+    toast(label + ' 오프라인 저장 시작 · ' + missing.length + '곡');
+    var done = 0, failed = 0;
+    var chain = Promise.resolve();
+    missing.forEach(function (idx) {
+      chain = chain.then(function () {
+        if (failed) return null;
+        return v38SaveOffline(idx, { silent: true }).then(function (okSave) {
+          done++;
+          if (!okSave) failed++;
+          v38UpdateOfflineUI();
+        });
+      });
+    });
+    chain.then(function () {
+      offlineAllBusy = false;
+      v38UpdateOfflineUI();
+      if (failed) toast((done - failed) + '곡 저장 · 중간에 멈췄어 (저장 공간/네트워크 확인)');
+      else toast(label + ' · ' + missing.length + '곡 오프라인 저장 완료');
+    });
+  }
+  function v38UpdateStorageEstimate() {
+    try {
+      if (!navigator.storage || typeof navigator.storage.estimate !== 'function') return;
+      navigator.storage.estimate().then(function (est) {
+        if (!est) return;
+        var quota = Number(est.quota) || 0, usage = Number(est.usage) || 0;
+        if (quota > 0) {
+          v38EstText = '기기 여유 약 ' + v38FmtMB(Math.max(0, quota - usage)) + ' (앱 사용 ' + v38FmtMB(usage) + ')';
+          v38RenderOfflineLib();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function v38RenderOfflineLib() {
+    var list = $('offList');
+    if (!list) return;
+    var idxs = v38OfflineIndices();
+    var cnt = $('offCount');
+    if (cnt) cnt.textContent = idxs.length + '곡';
+    var meta = $('offMeta');
+    if (meta) {
+      meta.textContent = idxs.length
+        ? (idxs.length + '곡 · ' + v38FmtMB(v38OfflineBytes()) + ' 저장됨' + (v38EstText ? ' · ' + v38EstText : ''))
+        : '오프라인 저장한 곡이 없어요. 지금 재생 화면의 「오프라인 저장」이나 재생목록의 「이 플리 전체 저장」을 누르면 인터넷 없이도 들을 수 있어요.';
+    }
+    var actions = $('offActions');
+    if (actions) {
+      actions.innerHTML = idxs.length
+        ? '<button type="button" class="btn btn-primary btn-sm" data-off-play>' + icon('play') + '전체 재생</button><button type="button" class="btn btn-ghost btn-sm" data-off-clear>저장 곡 전체 삭제</button>'
+        : '';
+    }
+    if (idxs.length) {
+      list.innerHTML = idxs.map(function (idx, n) { return rowHTML(idx, pad2(n + 1), 'artist-album'); }).join('');
+      var rows = list.querySelectorAll('.track[data-idx]');
+      for (var i = 0; i < rows.length; i++) {
+        var idx2 = parseInt(rows[i].getAttribute('data-idx'), 10);
+        var it = offlineItems[TRACKS[idx2].id] || {};
+        var metaEl = rows[i].querySelector('.t-meta');
+        if (metaEl) metaEl.textContent = metaEl.textContent + ' · ' + v38FmtMB(it.bytes || 0);
+        var sh = rows[i].querySelector('.t-share');
+        if (sh && sh.parentNode) sh.parentNode.removeChild(sh);
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'v38-off-remove';
+        rm.setAttribute('data-off-remove', TRACKS[idx2].id);
+        rm.setAttribute('aria-label', TRACKS[idx2].title + ' 오프라인 저장 해제');
+        rm.textContent = '✕';
+        rows[i].appendChild(rm);
+      }
+    } else {
+      list.innerHTML = '<li class="lib-empty"><strong>아직 오프라인 저장한 곡이 없어요</strong>「지금 재생」 화면의 「오프라인 저장」이나 재생목록의 「이 플리 전체 저장」을 눌러 봐.</li>';
+    }
+  }
+  function v38UpdateOfflineUI() {
+    var t = TRACKS[current];
+    var btn = $('npOffBtn'), txt = $('npOffTxt');
+    if (btn && t) {
+      var busy = offlineBusy[t.id];
+      var saved = !!offlineItems[t.id];
+      btn.classList.toggle('is-on', saved && busy === undefined);
+      btn.classList.toggle('is-busy', busy !== undefined);
+      btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+      if (txt) txt.textContent = busy !== undefined ? ('저장 중 ' + busy + '%') : (saved ? '저장됨 ✓' : '오프라인 저장');
+      btn.setAttribute('aria-label', saved ? (t.title + ' 오프라인 저장 해제') : (t.title + ' 오프라인 저장'));
+    }
+    var qb = $('qOffAll'), qt = $('qOffAllTxt');
+    if (qb) {
+      var ids = contextIds();
+      var savedN = 0;
+      for (var i = 0; i < ids.length; i++) if (offlineItems[TRACKS[ids[i]].id]) savedN++;
+      var allSaved = ids.length > 0 && savedN === ids.length;
+      qb.classList.toggle('is-on', allSaved);
+      qb.setAttribute('aria-pressed', allSaved ? 'true' : 'false');
+      qb.disabled = offlineAllBusy || !ids.length;
+      if (qt) qt.textContent = offlineAllBusy ? '저장 중…' : (allSaved ? '저장 해제' : '이 플리 전체 저장');
+    }
+    v38RenderOfflineLib();
+  }
+
+  /* ---------- 👆 대기열 순서 바꾸기 · 빼기 ---------- */
+  function v38MoveQueue(pos, delta) {
+    var ids = contextIds().slice();
+    var to = pos + delta;
+    if (pos < 0 || pos >= ids.length || to < 0 || to >= ids.length) return;
+    var label = contextLabel();
+    var tmp = ids[pos]; ids[pos] = ids[to]; ids[to] = tmp;
+    setContext('custom', null, ids, label);
+    toast(delta < 0 ? '대기열 위로 이동' : '대기열 아래로 이동');
+  }
+  function v38RemoveQueue(pos) {
+    var ids = contextIds().slice();
+    if (pos < 0 || pos >= ids.length) return;
+    var label = contextLabel();
+    var removed = ids[pos];
+    ids.splice(pos, 1);
+    if (!ids.length) { toast('대기열이 비었어'); return; }
+    setContext('custom', null, ids, label);
+    toast('대기열에서 뺐어 · ' + TRACKS[removed].title);
+  }
+
+  /* ---------- 👆 커버 · 미니 플레이어 바 좌우 스와이프 ---------- */
+  var v38SuppressClickUntil = 0;
+  function v38BindSwipe(el) {
+    if (!el) return;
+    var sx = 0, sy = 0, tracking = false, active = false;
+    el.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) { tracking = false; return; }
+      var t = e.touches[0];
+      sx = t.clientX; sy = t.clientY; tracking = true; active = false;
+    }, { passive: true });
+    el.addEventListener('touchmove', function (e) {
+      if (!tracking) return;
+      var t = e.touches && e.touches[0];
+      if (!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (!active) {
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) { active = true; el.classList.add('is-swiping'); }
+        else if (Math.abs(dy) > 12) { tracking = false; return; }
+      }
+      if (active) {
+        var v = Math.max(-120, Math.min(120, dx)) * 0.42;
+        el.style.transform = 'translateX(' + v.toFixed(1) + 'px)';
+      }
+    }, { passive: true });
+    function finish(e, cancelled) {
+      if (!tracking) return;
+      tracking = false;
+      var t = (e && e.changedTouches && e.changedTouches[0]) || null;
+      var dx = t ? t.clientX - sx : 0, dy = t ? t.clientY - sy : 0;
+      var wasActive = active;
+      active = false;
+      el.classList.remove('is-swiping');
+      el.style.transform = '';
+      if (cancelled || !wasActive) return;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        v38SuppressClickUntil = Date.now() + 450;
+        if (dx < 0) nextTrack(); else stepTrack(-1, true);
+      }
+    }
+    el.addEventListener('touchend', function (e) { finish(e, false); }, { passive: true });
+    el.addEventListener('touchcancel', function (e) { finish(e, true); }, { passive: true });
+  }
+
+  /* ---------- 🔊 사운드 FX (808 베이스 부스트 · 이어폰 공간감 · 볼륨 자동 맞춤) ---------- */
+  function fxActive() { return fxState.preset !== 'off' || !!fxState.leveling; }
+  function v38LoadFx() {
+    var raw = safeParse(readLS(STORE_AUDIO_FX), null);
+    fxState = { preset: 'off', leveling: false };
+    if (raw && typeof raw === 'object') {
+      if (raw.preset === 'bass808' || raw.preset === 'space') fxState.preset = raw.preset;
+      fxState.leveling = !!raw.leveling;
+    }
+  }
+  function v38SaveFx() { writeLS(STORE_AUDIO_FX, JSON.stringify({ preset: fxState.preset, leveling: !!fxState.leveling })); }
+  function fxSetParam(p, v, tc) {
+    if (!p) return;
+    try {
+      if (audioCtx && typeof p.setTargetAtTime === 'function') p.setTargetAtTime(v, audioCtx.currentTime, tc || 0.04);
+      else p.value = v;
+    } catch (e) { try { p.value = v; } catch (e2) {} }
+  }
+  function applyFxTo(el) {
+    if (!eqGraphs) return;
+    var g = eqGraphs.get(el);
+    if (!g) return;
+    var preset = fxState.preset, lev = !!fxState.leveling;
+    fxSetParam(g.sub && g.sub.gain, (preset === 'bass808') ? 6.5 : 0);
+    fxSetParam(g.punch && g.punch.gain, (preset === 'bass808') ? 3.0 : 0);
+    fxSetParam(g.air && g.air.gain, (preset === 'space') ? 2.2 : 0);
+    fxSetParam(g.dry && g.dry.gain, (preset === 'space') ? 0.80 : 1);
+    if (g.wetA) fxSetParam(g.wetA.gain, (preset === 'space') ? 0.20 : 0);
+    if (g.wetB) fxSetParam(g.wetB.gain, (preset === 'space') ? 0.16 : 0);
+    fxSetParam(g.trim && g.trim.gain, (preset === 'bass808') ? 0.62 : 1);
+    if (g.comp) {
+      fxSetParam(g.comp.threshold, lev ? -26 : 0);
+      fxSetParam(g.comp.knee, lev ? 22 : 0);
+      fxSetParam(g.comp.ratio, lev ? 8 : 1);
+    }
+    fxSetParam(g.makeup && g.makeup.gain, lev ? 1.5 : 1);
+  }
+  function applyFxAll() { applyFxTo(audioA); applyFxTo(audioB); }
+  function v38SetFxPreset(key) {
+    if (!FX_PRESETS[key]) key = 'off';
+    fxState.preset = key;
+    v38SaveFx();
+    ensureGraphForPlay(audio);
+    applyFxAll();
+    v38UpdateFxUI();
+    toast(key === 'off' ? '사운드 FX 꺼짐 · 기본 재생' : ('사운드 FX · ' + FX_PRESETS[key].label));
+  }
+  function v38ToggleLeveling() {
+    fxState.leveling = !fxState.leveling;
+    v38SaveFx();
+    ensureGraphForPlay(audio);
+    applyFxAll();
+    v38UpdateFxUI();
+    toast(fxState.leveling ? '볼륨 자동 맞춤 켜짐' : '볼륨 자동 맞춤 꺼짐');
+  }
+  function v38UpdateFxUI() {
+    var chips = document.querySelectorAll('[data-fx-preset]');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute('data-fx-preset') === fxState.preset;
+      chips[i].classList.toggle('is-on', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var lb = $('fxLevelBtn');
+    if (lb) {
+      lb.classList.toggle('is-on', !!fxState.leveling);
+      lb.setAttribute('aria-pressed', fxState.leveling ? 'true' : 'false');
+    }
+    v38SyncToolStates();
+  }
+  function v38SyncToolStates() {
+    var fb = $('npFxBtn');
+    if (!fb) return;
+    var on = fxActive();
+    fb.classList.toggle('is-on', on);
+    var lbl = [];
+    if (fxState.preset !== 'off') lbl.push(FX_PRESETS[fxState.preset].label);
+    if (fxState.leveling) lbl.push('볼륨 자동 맞춤');
+    fb.setAttribute('aria-label', on ? ('사운드 FX 켜짐 · ' + lbl.join(' · ') + ' (누르면 설정)') : '사운드 FX 꺼짐 (누르면 설정)');
+  }
+  function v38RenderLibrary() {
+    v38RenderRateLib();
+    v38RenderOfflineLib();
+    if (!v38EstAsked) { v38EstAsked = true; v38UpdateStorageEstimate(); }
+  }
+  function v38BindEvents() {
+    var stars = $('npStars');
+    if (stars) stars.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-rate-star]') : null;
+      if (!b) return;
+      var t = TRACKS[current];
+      if (!t) return;
+      var v = parseInt(b.getAttribute('data-rate-star'), 10) || 0;
+      var cur = ratings[t.id] || { r: 0 };
+      v38SetRating(t.id, (cur.r === v) ? 0 : v);
+    });
+    var memo = $('npMemo');
+    if (memo) {
+      memo.addEventListener('focus', function () { v38MemoFor = (TRACKS[current] && TRACKS[current].id) || ''; });
+      memo.addEventListener('input', function () {
+        var t = TRACKS[current];
+        if (!t) return;
+        v38MemoFor = t.id;
+        memoPending = { id: t.id, val: memo.value };
+        if (memoTimer) clearTimeout(memoTimer);
+        memoTimer = setTimeout(function () { memoTimer = 0; v38FlushMemo(); }, 380);
+      });
+      memo.addEventListener('change', function () { v38FlushMemo(); });
+      memo.addEventListener('blur', function () { v38FlushMemo(); });
+      memo.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); try { memo.blur(); } catch (err) {} } });
+    }
+    var fxBtn = $('npFxBtn');
+    if (fxBtn) fxBtn.addEventListener('click', function () {
+      v38UpdateFxUI();
+      openSheet('eqSheet');
+      setTimeout(function () {
+        var b = $('fxBlock');
+        if (b && b.scrollIntoView) { try { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { try { b.scrollIntoView(); } catch (e2) {} } }
+      }, 60);
+    });
+    var offBtn = $('npOffBtn');
+    if (offBtn) offBtn.addEventListener('click', v38ToggleOfflineCurrent);
+    var qOff = $('qOffAll');
+    if (qOff) qOff.addEventListener('click', v38ToggleOfflineContext);
+
+    v38BindSwipe(document.querySelector('.np-art-stage'));
+    v38BindSwipe($('miniOpen'));
+    document.addEventListener('click', function (e) {
+      if (Date.now() >= v38SuppressClickUntil) return;
+      var tt = e.target;
+      if (tt && tt.closest && tt.closest('#miniOpen, .np-art-stage')) {
+        e.preventDefault();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation(); else e.stopPropagation();
+      }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var el;
+      if ((el = t.closest('[data-fx-preset]'))) { v38SetFxPreset(el.getAttribute('data-fx-preset')); return; }
+      if ((el = t.closest('[data-fx-leveling]'))) { v38ToggleLeveling(); return; }
+      if ((el = t.closest('[data-q-up]'))) { v38MoveQueue(parseInt(el.getAttribute('data-q-up'), 10), -1); return; }
+      if ((el = t.closest('[data-q-down]'))) { v38MoveQueue(parseInt(el.getAttribute('data-q-down'), 10), 1); return; }
+      if ((el = t.closest('[data-q-remove]'))) { v38RemoveQueue(parseInt(el.getAttribute('data-q-remove'), 10)); return; }
+      if ((el = t.closest('[data-rate-filter]'))) { rateFilter = el.getAttribute('data-rate-filter') || 'all'; v38RenderRateLib(); return; }
+      if ((el = t.closest('[data-play-rated]'))) {
+        var rIds = v38RatedIndices();
+        if (!rIds.length) return;
+        setContext('custom', null, rIds, v38RateContextLabel());
+        loadTrack(rIds[0], true, 0);
+        toast(v38RateContextLabel() + ' · 순서대로 재생');
+        return;
+      }
+      if ((el = t.closest('[data-off-remove]'))) { v38RemoveOffline(el.getAttribute('data-off-remove'), false); return; }
+      if ((el = t.closest('[data-off-clear]'))) { v38ClearOffline(); return; }
+      if ((el = t.closest('[data-off-play]'))) {
+        var oIds = v38OfflineIndices();
+        if (!oIds.length) return;
+        setContext('custom', null, oIds, '오프라인 저장됨');
+        loadTrack(oIds[0], true, 0);
+        toast('오프라인 저장됨 · 전체 재생');
+        return;
+      }
+    }, false);
+  }
+  function v38Init() {
+    if (v38Ready) return;
+    v38Ready = true;
+    v38LoadRatings();
+    v38LoadOfflineMeta();
+    v38LoadFx();
+    v38UpdateFxUI();
+    v38BindEvents();
+    v38UpdateOfflineUI();
+    v38SyncNowPlaying();
+    v38ReconcileOffline();
+    v38UpdateStorageEstimate();
+    document.addEventListener('wnp:trackchange', function () { v38UpdateOfflineUI(); });
+  }
+
+  /* ============================================================
      [v32-BRIDGE] v32 독립 모듈(모듈 1~4)용 최소 브리지 — 기존 동작 변경 없음
      - main IIFE 안, init() 직전에 삽입한다.
      - window.WNPV32 로 내부 상태/동작 일부를 노출하고,
@@ -22704,6 +23701,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (typeof updateSleepUI === 'function') updateSleepUI();
     if (typeof updateSpeedUI === 'function') updateSpeedUI();
     if (typeof initV34 === 'function') initV34();
+    if (typeof v38Init === 'function') v38Init();
     if (typeof renderLibrary === 'function') renderLibrary();
     syncPlayState();
     updateNetBadge();
