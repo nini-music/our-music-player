@@ -2473,7 +2473,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         <div class="mood-head">
           <span class="mood-kicker"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg>AI 무드 추천</span>
           <h2 class="mood-title" id="moodTitle">지금 기분 적으면 플리 짜 줄게</h2>
-          <p class="mood-sub">기분·날씨·상황을 한 줄로 적어 봐. 366곡의 무드·설명·가사까지 훑어서 딱 맞는 곡을 골라 줄게.</p>
+          <p class="mood-sub">기분·날씨·상황을 한 줄로 적어 봐. 367곡의 무드·설명·가사까지 훑어서 딱 맞는 곡을 골라 줄게.</p>
         </div>
         <form class="mood-form" id="moodForm" role="search" aria-label="AI 무드 추천">
           <div class="mood-box">
@@ -14786,6 +14786,39 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     ] }
   ];
 
+  var QUICK_FLIP_LYRICS = [
+    { sec: "Verse 1", lines: [
+      "새벽 두 시 불빛이 번쩍 스쳐 가",
+      "빗방울이 아스팔트를 툭툭 때려 놔",
+      "숨 한 번에 열 마디씩 쪼개 뱉는 밤",
+      "긴 말은 다 잘라 내고 핵심만 꽂아",
+      "말끝마다 튕겨 내는 음이 튀어 올라",
+      "딱 끊어 내고 다음 박자 위로 올라타",
+      "느린 건 딱 질색이라 템포를 당겨",
+      "꺾고 바로 닫는 리듬 위로 몸을 맡겨"
+    ] },
+    { sec: "Chorus", lines: [
+      "휙 꺾어 올려, 바로 끊어 내",
+      "길게 끌지 않아, 딱 한 번만 베어 내",
+      "빠르게 스쳐 가는 음 끝이 날카로워",
+      "휘어진 이 밤 위로 칼처럼 떨어져"
+    ] },
+    { sec: "Verse 2", lines: [
+      "정적을 찢는 하이햇이 발밑을 감아",
+      "흔들리는 초침 사이 틈새를 파고들어",
+      "한 음 위에서 반 음만 튕겨 내리고",
+      "웃음 섞인 톤으로 다시 비트를 타",
+      "빠르게 굴려 낸 뒤 호흡을 딱 끊어",
+      "짧게 번쩍이는 플로우가 귀에 꽂혀"
+    ] },
+    { sec: "Chorus", lines: [
+      "휙 꺾어 올려, 바로 끊어 내",
+      "길게 끌지 않아, 딱 한 번만 베어 내",
+      "빠르게 스쳐 가는 음 끝이 날카로워",
+      "휘어진 이 밤 위로 칼처럼 떨어져"
+    ] }
+  ];
+
   /* ---------- 앨범 ---------- */
   var ALBUMS = [
     { key: 'all', label: '전체', desc: '전체 앨범 모아 듣기 — 밤 독백부터 회귀 피날레, 힙합·랩 믹스테이프까지 계속 추가되는 우리 노래 전부.' },
@@ -14841,7 +14874,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     { key: 'iron_trap', label: '강철 비, 블랙 후드', desc: '강철 비, 블랙 후드 — 옥상 위 선언과 스포트라이트 중앙, 야간 레이스와 승리 선언까지. 묵직한 브라스·신스와 폭발적인 808 베이스 위로 내리꽂는 다크 트랩 배틀 랩 10곡.' },
     { key: 'tunnel_run', label: '야간 드라이브, 서울 터널', desc: '야간 드라이브, 서울 터널 — 남산 아래 야경과 한남대교 위 강바람, 올림픽대로와 새벽 톨게이트까지. 질주감 있는 신스·베이스 위로 달리는 야간 드라이브 트랩·하이프 랩 10곡.' },
     { key: 'pojang_jazz', label: '새벽 포장마차, 재즈 그루브', desc: '새벽 포장마차, 재즈 그루브 — 불 켜진 포장마차 자리와 모락모락 우동 김, 을지로 골목 주전자 소리부터 새벽 해장까지. 따뜻한 색소폰과 로즈 피아노, 그루비한 재즈 힙합 드럼 위로 여유롭게 얹은 재즈 힙합 랩 10곡.' },
-    { key: 'final_cypher', label: '크리스마스 새벽, 마지막 Cypher', desc: '크리스마스 새벽, 마지막 Cypher — 크리스마스 새벽 네 시와 100번째 트랙, 우리라는 이름과 366개의 노래, 커튼콜까지. 웅장한 브라스와 피아노, 묵직한 드럼 위에 울리는 100곡 대피날레의 마지막 힙합 랩 10곡.' }
+    { key: 'final_cypher', label: '크리스마스 새벽, 마지막 Cypher', desc: '크리스마스 새벽, 마지막 Cypher — 크리스마스 새벽 네 시와 100번째 트랙, 우리라는 이름과 366개의 노래, 커튼콜까지. 웅장한 브라스와 피아노, 묵직한 드럼 위에 울리는 100곡 대피날레의 마지막 힙합 랩 10곡.' },
+    { key: 'quick_flip', label: '휙 꺾어 올려 (Single)', desc: '휙 꺾어 올려 (Single) — 새벽 두 시 젖은 서울 아스팔트 위로 짧게 끊어 올리는 날카로운 힙합 랩 1곡 수록.' }
   ];
 
   /* ---------- 트랙 목록 ---------- */
@@ -18506,6 +18540,16 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       art: './assets/album-final-cypher.png',
       durText: '1:49', durFallback: 109.92, label: '#A67E3C',
       lyrCount: 16, lyrics: FINAL_CYPHER_10_LYRICS
+    },
+    {
+      id: 'quick_flip', num: '367', album: 'quick_flip',
+      title: '휙 꺾어 올려', short: '휙 꺾어 올려',
+      mood: '날카로운 스냅 힙합 랩',
+      desc: '"새벽 두 시 불빛이 번쩍 스쳐 가" — 젖은 아스팔트 위로 짧게 끊어 올리는 플로우가 번뜩이는 힙합 랩. 빠르게 굴려 뱉고 바로 닫는 스냅한 리듬 위로 휙 꺾어 올려 떨어지는 한 곡.',
+      src: './assets/quick-flip-rap.mp3',
+      art: './assets/album-quick-flip.png',
+      durText: '1:33', durFallback: 93.84, label: '#D04A36',
+      lyrCount: 22, lyrics: QUICK_FLIP_LYRICS
     }
   ];
 
@@ -18729,7 +18773,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     return a ? (a.desc || '') : '';
   }
   function albumCover(key) {
-    // 공식 앨범 자켓 53장 — 키를 파일명 규칙(album-<kebab-key>.png)으로 그대로 찾는다
+    // 공식 앨범 자켓 54장 — 키를 파일명 규칙(album-<kebab-key>.png)으로 그대로 찾는다
     if (key && key !== 'all') return './assets/album-' + String(key).replace(/_/g, '-') + '.png';
     var ids = albumTracks(key);
     return ids.length ? TRACKS[ids[0]].art : './icon-512.png';
