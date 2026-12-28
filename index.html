@@ -18800,6 +18800,9 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   var audioB = $('audioB');
   var audio = audioA;      // 지금 소리를 내고 있는 활성 요소
   var standby = audioB;    // 다음 곡을 미리 버퍼링해 두는 대기 요소
+  /* [v43] 사용자 제스처(재생 탭)로 실제 재생이 허용된 <audio> — 보통 audioA.
+     자동 재생이 막힌 대기 요소(audioB)에 머물지 않고 이 요소로 되돌아온다. */
+  var lastUnlockedAudio = audioA;
   /* [v42] 두 <audio> 모두 preload='auto' 로 확정해 대기 곡 선버퍼링을 보장한다 */
   try { audioA.preload = 'auto'; audioB.preload = 'auto'; } catch (e0) {}
   var netBadge = $('netBadge');
@@ -20303,13 +20306,14 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     wnpEmit('playstate', { playing: playing, idx: current });
   }
 
-  /* ---------- 듀얼 <audio> 재생 제어 ----------
-   * 화면이 꺼진 안드로이드 크롬에서는 곡이 끝난 뒤 활성 요소의 src를 갈아끼우고
-   * load()로 초기화하면(그 순간 paused가 되고 MediaSession도 paused로 내려간다)
-   * 다음 곡 재생이 시작되지 않고 멈춘다.
-   * 그래서 곡이 끝나기 전에 다음 곡을 대기 요소(standby)에 미리 버퍼링해 두고,
-   * ended에서 대기 요소를 활성으로 곧바로 맞바꿔 동기 play()를 부른다.
-   * MediaSession.playbackState는 'paused'를 거치지 않고 'playing'을 유지한다.
+  /* ---------- <audio> 재생 제어 (v43 단일 요소 전환) ----------
+   * [v43] 사용자가 처음 누른 재생 제스처로 열린 요소는 보통 audioA 하나뿐이다.
+   * 곡이 끝났을 때 audioA ↔ audioB 를 맞바꾸면, 사용자 제스처로 열린 적 없는 audioB 의
+   * play() 가 안드로이드 크롬·백그라운드에서 NotAllowedError 로 막혀 다음 곡이 멈춘다.
+   * 그래서 크로스페이드가 꺼져 있거나 화면이 꺼진 상태에서는 요소를 바꾸지 않고,
+   * 이미 열려 있는 같은 audio 요소에 다음 곡 src 를 실어 곧바로 재생한다.
+   * standby(audioB) 는 크로스페이드가 켜져 화면이 보일 때만, 그리고 다음 곡을 미리 받아 두는
+   * 캐시 워머(preload='auto')로만 쓴다.
    */
   /* [v36] 화면이 꺼지면 timeupdate·타이머가 띄엄띄엄 돌아 다음 곡 프리로드를 놓칠 수 있어
      20초 전 또는 65% 시점부터 대기 요소에 미리 버퍼링을 시작한다 */
@@ -20322,12 +20326,15 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   var playPending = false;
   var pendingPlayTimer = 0;
   var fallbackUsed = false;
+  var notAllowedNotified = false; // [v43] 자동 재생 차단 안내를 한 번만 띄운다
+  var playRetryTries = 0;
 
   function resetPlayRecovery() {
     playRetryArmed = false;
     playFailCount = 0;
     playPending = false;
     fallbackUsed = false;
+    playRetryTries = 0;
     if (playRetryTimer) { clearTimeout(playRetryTimer); playRetryTimer = 0; }
     if (pendingPlayTimer) { clearTimeout(pendingPlayTimer); pendingPlayTimer = 0; }
   }
@@ -20337,7 +20344,9 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     var p = null;
     try { p = a.play(); }
     catch (err) {
-      if (recovery) onPlayFailed(a);
+      if (err && err.name === 'NotAllowedError') { onPlayFailed(a, err); return null; }
+      if (recovery) onPlayFailed(a, err);
+      else { syncPlayState(); toast('재생을 시작하지 못했어. 다시 눌러 줘!'); }
       return null;
     }
     if (p && typeof p.then === 'function') {
@@ -20345,6 +20354,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       if (recovery) watchPendingPlay(a);
       p.then(function () {
         if (a !== audio) return;
+        lastUnlockedAudio = a;
+        notAllowedNotified = false;
         playPending = false;
         resetPlayRecovery();
         syncPlayState();
@@ -20352,8 +20363,9 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         if (a !== audio) return;
         playPending = false;
         if (err && err.name === 'AbortError') return;
+        if (err && err.name === 'NotAllowedError') { onPlayFailed(a, err); return; }
         if (recovery) {
-          onPlayFailed(a);
+          onPlayFailed(a, err);
         } else {
           syncPlayState();
           toast('재생을 시작하지 못했어. 다시 눌러 줘!');
@@ -20363,7 +20375,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     return p;
   }
 
-  // play()가 reject도 아니고 영영 '대기'만 하고 있으면(버퍼링·백그라운드 지연) 한 번 다시 시도한다
+  // [v43] play() 가 계속 대기 중일 때: 1.8초에서 6초로 늦추고, 다운로드가 진행 중이면
+  // src/load() 를 다시 하지 않고 그대로 둔다 — 느린 회선에서 받던 곡을 처음부터 다시 받지 않는다
   function watchPendingPlay(a) {
     if (pendingPlayTimer) clearTimeout(pendingPlayTimer);
     pendingPlayTimer = setTimeout(function () {
@@ -20371,40 +20384,75 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       if (a !== audio || !playPending) return;
       if (!audio.paused && audio.readyState >= 3) return;
       playPending = false;
-      if (playFailCount === 0) {
+      if (audio.networkState === 2) return; // NETWORK_LOADING — 버퍼링을 마저 기다린다
+      if (audio.readyState >= 2 && playFailCount === 0) {
+        playFailCount = 1;
+        armPlayRetry();
+      } else if ((audio.error || audio.networkState === 3) && playFailCount === 0) {
         playFailCount = 1;
         armPlayRetry();
       }
-    }, 1800);
+    }, 6000);
   }
 
   function armPlayRetry() {
-    // 1차: canplay/loadeddata가 오거나 2.5초 뒤 한 번 더 재생을 시도
+    // 준비된 상태(readyState ≥ 2)에서만 play() 를 한 번 더 부른다 — src/load() 재시작 없음
     playRetryArmed = true;
     if (audio.readyState >= 2) {
       retryActivePlay();
       return;
     }
     if (playRetryTimer) clearTimeout(playRetryTimer);
-    playRetryTimer = setTimeout(function () {
-      playRetryTimer = 0;
-      if (!playRetryArmed) return;
-      playRetryArmed = false;
-      if (!fallbackUsed) {
-        fallbackUsed = true;
-        reloadCurrentForPlay();
-      }
-    }, 2500);
+    playRetryTimer = setTimeout(playRetryTick, 2500);
   }
 
-  function onPlayFailed(a) {
+  function playRetryTick() {
+    playRetryTimer = 0;
+    if (!playRetryArmed) return;
+    if (audio.readyState >= 2) { retryActivePlay(); return; }
+    // [v43] 다운로드가 진행 중이면 재로드하지 않고 canplay/loadeddata 를 기다린다
+    if (audio.networkState === 2 && playRetryTries < 8) {
+      playRetryTries++;
+      playRetryTimer = setTimeout(playRetryTick, 2500);
+      return;
+    }
+    // 네트워크가 끊겨 더 받을 수 없을 때(NO_SOURCE/에러)만 한 번 새로 불러온다
+    if ((audio.networkState === 3 || audio.error) && !fallbackUsed) {
+      fallbackUsed = true;
+      playRetryArmed = false;
+      reloadCurrentForPlay();
+      return;
+    }
+    playRetryArmed = false;
+    resetPlayRecovery();
+    syncPlayState();
+  }
+
+  function onPlayFailed(a, err) {
     if (a !== audio) return;
+    if (err && err.name === 'NotAllowedError') {
+      // [v43] 자동 재생 차단 — 잠긴 대기 요소에 머물지 않고, 사용자 제스처로 열린 요소로 되돌아간다
+      if (fallbackToUnlockedAudio()) return;
+      if (!notAllowedNotified) {
+        notAllowedNotified = true;
+        toast('브라우저가 자동 재생을 막았어. 재생 버튼을 눌러 줘!');
+      }
+      resetPlayRecovery();
+      syncPlayState();
+      return;
+    }
     playFailCount++;
     if (playFailCount === 1) {
       armPlayRetry();
       return;
     }
-    // 2차: 그래도 안 되면 기존 단일 요소처럼 현재 곡을 다시 불러 재생
+    // [v43] 받는 중이면 재로드하지 않는다 — 버퍼링을 마저 기다린다
+    if (audio.networkState === 2) {
+      playRetryArmed = true;
+      if (!playRetryTimer) playRetryTimer = setTimeout(playRetryTick, 2500);
+      return;
+    }
+    // 2차: 그래도 안 되면 현재 곡을 다시 불러 재생 (다운로드 중이 아닐 때만)
     if (!fallbackUsed) {
       fallbackUsed = true;
       playRetryArmed = false;
@@ -20430,7 +20478,25 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     syncPlayState();
   }
 
+  /* [v43] 대기 요소(audioB)의 play() 가 NotAllowedError 로 막혔을 때 사용자 제스처로 열린
+     요소(lastUnlockedAudio = audioA)로 되돌아가 현재 곡을 그 요소에서 이어 재생한다. */
+  function fallbackToUnlockedAudio() {
+    if (!lastUnlockedAudio || lastUnlockedAudio === audio) return false;
+    var locked = audio;
+    audio = lastUnlockedAudio;
+    standby = locked;
+    standbyIdx = -1;
+    try { locked.pause(); } catch (e0) {}
+    try { locked.removeAttribute('src'); } catch (e1) {}
+    try { locked.load(); } catch (e2) {}
+    try { audio.volume = 1; } catch (e3) {}
+    resetPlayRecovery();
+    transitionSameAudio(current, true);
+    return true;
+  }
+
   function startPlay() {
+    notAllowedNotified = false;
     if (typeof ensureGraphForPlay === 'function') ensureGraphForPlay(audio);
     try { audio.__endHandled = false; } catch (e) {}
     if (typeof fadeActive !== 'undefined' && !fadeActive) { try { audio.volume = 1; } catch (e) {} }
@@ -20558,12 +20624,40 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     saveState(0);
   }
 
+  /* [v43] 같은 <audio> 요소에서 다음 곡으로 넘긴다 — 사용자 제스처로 열려 있는 요소를
+     그대로 쓰므로 ended·백그라운드에서도 자동 재생이 막히지 않는다.
+     standby 는 미리 받아 둔 캐시 워머로만 남고, 여기서 요소를 맞바꾸지 않는다. */
+  function transitionSameAudio(nextIdx, autoplay) {
+    if (nextIdx === null || nextIdx === undefined || nextIdx < 0 || nextIdx >= TOTAL) return;
+    if (typeof cfCancel === 'function') cfCancel();
+    resetPlayRecovery();
+    current = nextIdx;
+    pendingSeek = null;
+    pendingResume = false;
+    followPausedUntil = 0;
+    if (followBtn) followBtn.hidden = true;
+    if (typeof playLogged !== 'undefined') playLogged = false;
+    var a = audio;
+    try { a.pause(); } catch (e0) {}
+    try { a.volume = 1; } catch (e1) {}
+    try { a.src = TRACKS[current].src; } catch (e2) {}
+    try { a.load(); } catch (e3) {}
+    if (typeof applySpeed === 'function') applySpeed();
+    if (typeof ensureGraphForPlay === 'function') ensureGraphForPlay(a);
+    if (typeof eqState !== 'undefined' && eqState.on && typeof resumeAudioCtx === 'function') resumeAudioCtx();
+    applyTrackMeta();
+    msUpdatePosition(true);
+    if (autoplay !== false) startAudioPlay(true);
+    else syncPlayState();
+    saveState(0);
+  }
+
   function handleTrackEnded(el) {
     if (el !== audio) return;
     // [v34] 크로스페이드로 다음 곡이 이미 넘어오는 중이면 일반 종료 처리는 건너뛴다
     if (typeof cfIsActive === 'function' && cfIsActive()) {
       // [v42] 대기 곡 준비를 기다리느라 아직 페이드를 시작하지 않았다면 크로스페이드를 접고
-      // 아래 일반 전환(swapFromStandby)으로 곧장 넘긴다 — 곡이 끝나고 멈추는 일이 없다
+      // 아래 일반 전환으로 곧장 넘긴다 — 곡이 끝나고 멈추는 일이 없다
       if (typeof cfIsWaiting === 'function' && cfIsWaiting() && typeof cfAbortWait === 'function') cfAbortWait();
       else return;
     }
@@ -20596,11 +20690,9 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       startAudioPlay(true);
       return;
     }
-    if (standbyIdx !== nextIdx) {
-      // 프리로드 타이밍을 놓쳤어도 대기 요소에 실어 바로 넘긴다
-      armStandby(nextIdx);
-    }
-    swapFromStandby(nextIdx);
+    /* [v43] 곡이 끝났을 때는 audio ↔ standby 를 맞바꾸지 않고, 이미 열려 있는 같은
+       <audio> 요소에 다음 곡을 실어 곧바로 재생한다 (end/백그라운드 자동 재생 차단 방지). */
+    transitionSameAudio(nextIdx, true);
   }
 
   function loadTrack(index, autoplay, startAt) {
@@ -20640,24 +20732,17 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       if (autoplay) startPlay();
       return;
     }
-    /* [v42] 다음/이전 곡이 이미 대기 요소(standby)에 프리로드되어 있으면
-       그 버퍼를 그대로 이어받아 전환한다 — loadTrack()이 clearStandby()로 버리지 않는다.
-       (수동 다음/이전 버튼 · 스와이프 · MediaSession · 화면 꺼짐 상태 모두) */
-    if (standbyIdx === idx && standby.getAttribute('src') === TRACKS[idx].src) {
+    var wantAutoplay = autoplay !== false;
+    /* [v43] 크로스페이드가 켜져 있고 화면이 보일 때만 미리 받아 둔 대기 요소를 그대로
+       이어받는다. 크로스페이드가 꺼져 있거나 화면이 꺼져 있으면 audio ↔ standby 를
+       맞바꾸지 않고 이미 열려 있는 같은 <audio> 요소에서 다음 곡을 재생한다. */
+    if (!document.hidden && typeof crossfadeSec === 'number' && crossfadeSec > 0 &&
+        standbyIdx === idx && standby.getAttribute('src') === TRACKS[idx].src) {
       if (typeof cfCancel === 'function') cfCancel();
-      swapFromStandby(idx, autoplay !== false);
+      swapFromStandby(idx, wantAutoplay);
       return;
     }
-    /* [v36] 화면이 꺼진 상태의 수동 다음/이전(잠금화면·이어폰 버튼)은
-       활성 <audio>의 src를 갈아끼우지 않고 대기 요소로 동기 교체해 끊김·paused 낙하를 막는다 */
-    if (document.hidden && autoplay) {
-      if (armStandby(idx)) {
-        if (typeof cfCancel === 'function') cfCancel();
-        swapFromStandby(idx, true);
-        return;
-      }
-    }
-    loadTrack(idx, autoplay, 0);
+    transitionSameAudio(idx, wantAutoplay);
   }
 
   function prevTrack() {
@@ -20835,9 +20920,26 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   /* ---------- 서비스 워커 ---------- */
   function setupServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
+    var swReg = null;
+    function refreshSw() {
+      try {
+        if (!swReg) {
+          navigator.serviceWorker.register('./sw.js').then(function (r) {
+            swReg = r;
+            try { r.update(); } catch (e0) {}
+          }).catch(function () {});
+        } else {
+          swReg.update().catch(function () {});
+        }
+      } catch (e) {}
+    }
     try {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      if (document.readyState === 'complete') setTimeout(refreshSw, 0);
+      else window.addEventListener('load', refreshSw);
+      /* [v43] 앱으로 돌아올 때마다 SW 업데이트를 확인해 캐시된 이전 셸(v41·v42)에
+         머무르지 않고 v43 을 빨리 받는다 */
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) refreshSw();
       });
     } catch (e) {}
   }
@@ -22526,6 +22628,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   var cfActive = false, cfRaf = 0, cfTimer = 0, cfStepTimer = 0, cfNextIdx = -1;
   var cfT0 = 0, cfDur = 1000;
   var cfFadeStarted = false;   // [v42] 대기 곡 준비(readyState ≥ 3)를 확인하고 페이드를 시작했는지
+  var cfStandbyRejected = false; // [v43] 대기 요소(audioB)의 play() 가 막혔거나 실패했는지
+  var cfBlockedIdx = -1;         // [v43] 대기 요소 play() 가 막힌 다음 곡 — 곡이 끝날 때까지 재시도하지 않는다
   var abState = { a: null, b: null };
   var THEME_LIST = [
     { key: 'emerald', label: '에메랄드' },
@@ -22553,6 +22657,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   function cfCancel() {
     cfClearTimers();
     cfFadeStarted = false;
+    cfStandbyRejected = false;
+    cfBlockedIdx = -1;
     if (cfActive) {
       cfActive = false;
       if (standby !== audio) {
@@ -22566,7 +22672,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   }
   function cfMaybeStart() {
     if (!(crossfadeSec > 0) || cfActive) return;
-    // [v36] 화면이 꺼진 상태에서는 크로스페이드 대신 ended → swapFromStandby 로 곧바로 넘긴다
+    // [v43] 화면이 꺼진 상태에서는 크로스페이드 대신 ended → 같은 <audio> 요소 전환으로 곧바로 넘긴다
     if (document.hidden) return;
     if (audio.paused || audio.ended) return;
     if (sleepTimer.mode || fadeActive) return;
@@ -22578,16 +22684,18 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (!(rem > 0.05) || rem > crossfadeSec) return;
     var nextIdx = upcomingIndexForEnd();
     if (nextIdx === -1 || nextIdx === current) return;
+    if (cfBlockedIdx === nextIdx) return;
     if (standbyIdx !== nextIdx) {
       if (!armStandby(nextIdx)) return;
     }
     cfStart(nextIdx);
   }
   function cfStart(nextIdx) {
-    // 화면이 꺼져 있으면 시작하지 않는다 (ended 핸들러가 대기 요소로 동기 교체)
+    // 화면이 꺼져 있으면 시작하지 않는다 (ended 핸들러가 같은 요소로 바로 다음 곡을 재생)
     if (document.hidden) return;
     cfActive = true;
     cfFadeStarted = false;
+    cfStandbyRejected = false;
     cfNextIdx = nextIdx;
     cfDur = Math.max(800, Math.round(crossfadeSec * 1000));
     cfT0 = 0;
@@ -22595,10 +22703,19 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     try { standby.volume = 0; } catch (e1) {}
     if (typeof applySpeed === 'function') applySpeed();
     if (typeof ensureGraphForPlay === 'function') ensureGraphForPlay(standby);
-    var p = null;
-    try { p = standby.play(); } catch (e2) {}
+    var p = null, syncErr = null;
+    try { p = standby.play(); } catch (e2) { syncErr = e2; }
+    if (syncErr) {
+      // [v43] 대기 요소가 자동 재생을 막혔거나 실패 — 잠긴 요소로 바꾸지 않고 크로스페이드만 접는다
+      cfStandbyRejected = true;
+      cfBlockedIdx = nextIdx;
+      cfAbortWait();
+      return;
+    }
     if (p && typeof p.catch === 'function') {
-      p.catch(function () {
+      p.catch(function (err) {
+        cfStandbyRejected = true;
+        cfBlockedIdx = nextIdx;
         if (!cfActive) return;
         cfAbortWait();
       });
@@ -22697,6 +22814,19 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     }
     var old = audio;
     var next = standby;
+    var nextPlaying = false;
+    try { nextPlaying = !next.paused && !next.ended && next.readyState >= 2; } catch (eN0) {}
+    /* [v43] 대기 요소의 play() 가 막혔거나(NotAllowedError) 준비되지 않았으면
+       audio 를 잠긴 요소로 바꾸지 않고, 원래 열려 있던 같은 <audio> 요소에서 다음 곡을 재생한다 */
+    if (cfStandbyRejected || !nextPlaying) {
+      cfStandbyRejected = false;
+      try { next.pause(); } catch (eN1) {}
+      try { next.currentTime = 0; } catch (eN2) {}
+      try { next.volume = 1; } catch (eN3) {}
+      try { old.volume = 1; } catch (eN4) {}
+      transitionSameAudio(nextIdx, true);
+      return;
+    }
     resetPlayRecovery();
     audio = next;
     standby = old;
