@@ -18800,6 +18800,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   var audioB = $('audioB');
   var audio = audioA;      // 지금 소리를 내고 있는 활성 요소
   var standby = audioB;    // 다음 곡을 미리 버퍼링해 두는 대기 요소
+  /* [v42] 두 <audio> 모두 preload='auto' 로 확정해 대기 곡 선버퍼링을 보장한다 */
+  try { audioA.preload = 'auto'; audioB.preload = 'auto'; } catch (e0) {}
   var netBadge = $('netBadge');
   var installTop = $('installTop');
   var installBanner = $('installBanner');
@@ -20486,19 +20488,28 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     return nextIndexInContext(1);
   }
 
-  function preloadUpcoming() {
-    var idx = upcomingIndexForEnd();
-    if (idx === -1 || idx === current) return false;
-    if (standbyIdx === idx) return true;
+  /* [v42] 대기 요소(standby)에 곡을 preload='auto' 로 미리 실어 둔다.
+     이미 같은 곡이 실려 있으면 다시 load() 하지 않는다. */
+  function armStandby(idx) {
+    if (idx === null || idx === undefined || idx < 0 || idx >= TOTAL) return false;
+    if (standbyIdx === idx && standby.getAttribute('src') === TRACKS[idx].src) return true;
     standbyIdx = idx;
     try {
+      standby.preload = 'auto';
       standby.src = TRACKS[idx].src;
       try { standby.load(); } catch (e) {}
-    } catch (e) {
+    } catch (err) {
       standbyIdx = -1;
       return false;
     }
     return true;
+  }
+
+  function preloadUpcoming() {
+    var idx = upcomingIndexForEnd();
+    if (idx === -1 || idx === current) return false;
+    if (standbyIdx === idx) return true;
+    return armStandby(idx);
   }
 
   function maybePreloadNext() {
@@ -20516,7 +20527,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     try { standby.load(); } catch (e) {}
   }
 
-  function swapFromStandby(nextIdx) {
+  function swapFromStandby(nextIdx, autoplay) {
     var old = audio;
     var next = standby;
     resetPlayRecovery();
@@ -20530,12 +20541,15 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     followPausedUntil = 0;
     if (followBtn) followBtn.hidden = true;
     if (typeof playLogged !== 'undefined') playLogged = false;
-    try { old.pause(); } catch (e) {}
-    // 이미 버퍼링된 대기 요소를 곧바로 재생 — playbackState는 계속 'playing'
+    /* [v42] 새 곡 재생을 '먼저' 시작하고 이전 곡을 멈춘다.
+       old.pause()를 먼저 부르면 안드로이드 크롬이 오디오 포커스·playbackState를
+       잠깐 paused로 떨어뜨려 전환이 끊기는 경우가 있었다. */
+    try { next.volume = 1; } catch (e0) {}
     if (typeof applySpeed === 'function') applySpeed();
     if (typeof ensureGraphForPlay === 'function') ensureGraphForPlay(audio);
     if (typeof eqState !== 'undefined' && eqState.on && typeof resumeAudioCtx === 'function') resumeAudioCtx();
-    startAudioPlay(true);
+    if (autoplay !== false) startAudioPlay(true);
+    try { old.pause(); } catch (e) {}
     // 곡이 바뀌는 순간 잠금화면 진행바도 바로 새 곡 기준으로
     msUpdatePosition(true);
     try { old.removeAttribute('src'); old.load(); } catch (e) {}
@@ -20547,7 +20561,12 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   function handleTrackEnded(el) {
     if (el !== audio) return;
     // [v34] 크로스페이드로 다음 곡이 이미 넘어오는 중이면 일반 종료 처리는 건너뛴다
-    if (typeof cfIsActive === 'function' && cfIsActive()) return;
+    if (typeof cfIsActive === 'function' && cfIsActive()) {
+      // [v42] 대기 곡 준비를 기다리느라 아직 페이드를 시작하지 않았다면 크로스페이드를 접고
+      // 아래 일반 전환(swapFromStandby)으로 곧장 넘긴다 — 곡이 끝나고 멈추는 일이 없다
+      if (typeof cfIsWaiting === 'function' && cfIsWaiting() && typeof cfAbortWait === 'function') cfAbortWait();
+      else return;
+    }
     // timeupdate 안전장치와 ended 이벤트가 거의 동시에 들어올 수 있어 한 번만 처리한다
     if (el.__endHandled) return;
     el.__endHandled = true;
@@ -20579,9 +20598,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     }
     if (standbyIdx !== nextIdx) {
       // 프리로드 타이밍을 놓쳤어도 대기 요소에 실어 바로 넘긴다
-      standbyIdx = nextIdx;
-      try { standby.src = TRACKS[nextIdx].src; } catch (e) {}
-      try { standby.load(); } catch (e) {}
+      armStandby(nextIdx);
     }
     swapFromStandby(nextIdx);
   }
@@ -20623,19 +20640,20 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       if (autoplay) startPlay();
       return;
     }
+    /* [v42] 다음/이전 곡이 이미 대기 요소(standby)에 프리로드되어 있으면
+       그 버퍼를 그대로 이어받아 전환한다 — loadTrack()이 clearStandby()로 버리지 않는다.
+       (수동 다음/이전 버튼 · 스와이프 · MediaSession · 화면 꺼짐 상태 모두) */
+    if (standbyIdx === idx && standby.getAttribute('src') === TRACKS[idx].src) {
+      if (typeof cfCancel === 'function') cfCancel();
+      swapFromStandby(idx, autoplay !== false);
+      return;
+    }
     /* [v36] 화면이 꺼진 상태의 수동 다음/이전(잠금화면·이어폰 버튼)은
        활성 <audio>의 src를 갈아끼우지 않고 대기 요소로 동기 교체해 끊김·paused 낙하를 막는다 */
     if (document.hidden && autoplay) {
-      if (standbyIdx !== idx) {
-        try {
-          standbyIdx = idx;
-          standby.src = TRACKS[idx].src;
-          try { standby.load(); } catch (e0) {}
-        } catch (e1) { standbyIdx = -1; }
-      }
-      if (standbyIdx === idx) {
+      if (armStandby(idx)) {
         if (typeof cfCancel === 'function') cfCancel();
-        swapFromStandby(idx);
+        swapFromStandby(idx, true);
         return;
       }
     }
@@ -20874,6 +20892,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (el !== audio) return;
     if (playRetryArmed) retryActivePlay();
     syncPlayState();
+    // [v42] 짧은 곡도 canplay 시점에 바로 다음 곡 프리로드를 점검한다
+    if (!el.paused && !el.ended) maybePreloadNext();
   }
 
   function bindAudioElement(el) {
@@ -20885,6 +20905,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       if (el !== audio) return;
       resetPlayRecovery();
       syncPlayState();
+      // [v42] 재생이 막 시작된 짧은 곡도 다음 곡 프리로드를 놓치지 않는다
+      maybePreloadNext();
     });
     el.addEventListener('pause', function () {
       // 대기 요소가 멈추는 건 전환 과정의 정상 동작 — MediaSession을 'paused'로 내리지 않는다
@@ -22503,6 +22525,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   var crossfadeSec = 0;
   var cfActive = false, cfRaf = 0, cfTimer = 0, cfStepTimer = 0, cfNextIdx = -1;
   var cfT0 = 0, cfDur = 1000;
+  var cfFadeStarted = false;   // [v42] 대기 곡 준비(readyState ≥ 3)를 확인하고 페이드를 시작했는지
   var abState = { a: null, b: null };
   var THEME_LIST = [
     { key: 'emerald', label: '에메랄드' },
@@ -22529,6 +22552,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   }
   function cfCancel() {
     cfClearTimers();
+    cfFadeStarted = false;
     if (cfActive) {
       cfActive = false;
       if (standby !== audio) {
@@ -22555,9 +22579,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     var nextIdx = upcomingIndexForEnd();
     if (nextIdx === -1 || nextIdx === current) return;
     if (standbyIdx !== nextIdx) {
-      standbyIdx = nextIdx;
-      try { standby.src = TRACKS[nextIdx].src; } catch (e1) { standbyIdx = -1; return; }
-      try { standby.load(); } catch (e2) {}
+      if (!armStandby(nextIdx)) return;
     }
     cfStart(nextIdx);
   }
@@ -22565,9 +22587,10 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     // 화면이 꺼져 있으면 시작하지 않는다 (ended 핸들러가 대기 요소로 동기 교체)
     if (document.hidden) return;
     cfActive = true;
+    cfFadeStarted = false;
     cfNextIdx = nextIdx;
     cfDur = Math.max(800, Math.round(crossfadeSec * 1000));
-    cfT0 = Date.now();
+    cfT0 = 0;
     try { standby.currentTime = 0; } catch (e0) {}
     try { standby.volume = 0; } catch (e1) {}
     if (typeof applySpeed === 'function') applySpeed();
@@ -22577,19 +22600,60 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (p && typeof p.catch === 'function') {
       p.catch(function () {
         if (!cfActive) return;
-        cfActive = false;
-        cfClearTimers();
-        cfNextIdx = -1;
-        try { standby.pause(); } catch (e4) {}
-        try { standby.volume = 1; } catch (e5) {}
-        try { audio.volume = 1; } catch (e6) {}
+        cfAbortWait();
       });
     }
+    /* [v42] 대기 곡이 실제로 소리를 낼 준비(readyState ≥ 3)가 된 뒤에야 현재 곡 볼륨을
+       내리기 시작한다 — 버퍼링 중에 볼륨부터 0으로 내려 무음이 생기던 문제 수정.
+       현재 곡 끝이 임박했는데도 준비가 안 됐으면 크로스페이드를 접고
+       ended → swapFromStandby 경로로 곧장 넘긴다 (멈춤·무음 없음). */
+    cfStepTimer = setTimeout(cfWaitTick, 30);
+  }
+  function cfWaitTick() {
+    cfStepTimer = 0;
+    if (!cfActive || cfFadeStarted) return;
+    var rs = 0;
+    try { rs = standby.readyState; } catch (e0) {}
+    if (rs >= 3) { cfBeginFade(); return; }
+    var rem = 0;
+    try {
+      var d = audio.duration;
+      if (isFinite(d) && d > 0) rem = d - audio.currentTime;
+    } catch (e1) {}
+    if (audio.ended || audio.paused || rem <= 0.18) { cfAbortWait(); return; }
+    cfStepTimer = setTimeout(cfWaitTick, 40);
+  }
+  function cfBeginFade() {
+    if (!cfActive || cfFadeStarted) return;
+    if (cfStepTimer) { clearTimeout(cfStepTimer); cfStepTimer = 0; }
+    cfFadeStarted = true;
+    // 현재 곡에 남은 시간이 크로스페이드 길이보다 짧으면 남은 시간에 맞춰 페이드를 줄인다
+    try {
+      var d = audio.duration;
+      if (isFinite(d) && d > 0) {
+        var remMs = Math.max(0, (d - audio.currentTime) * 1000);
+        if (remMs > 0 && remMs < cfDur) cfDur = Math.max(350, Math.round(remMs));
+      }
+    } catch (e0) {}
+    cfT0 = Date.now();
     /* [v36] requestAnimationFrame은 화면이 꺼지면 멈춰 볼륨이 중간에 얼어붙는다.
        벽시계(Date.now) 기준 setTimeout 체인으로 굴려 백그라운드에서도 끝까지 간다. */
     cfTick();
     if (cfTimer) clearTimeout(cfTimer);
     cfTimer = setTimeout(function () { cfTimer = 0; if (cfActive) cfFinish(); }, cfDur + 400);
+  }
+  function cfIsWaiting() { return cfActive && !cfFadeStarted; }
+  function cfAbortWait() {
+    // [v42] 페이드 시작 전 대기 취소 — 대기 곡은 버리지 않고(standbyIdx 유지) 볼륨만 되돌린다
+    if (!cfActive) return;
+    cfActive = false;
+    cfFadeStarted = false;
+    cfClearTimers();
+    cfNextIdx = -1;
+    try { standby.pause(); } catch (e0) {}
+    try { standby.currentTime = 0; } catch (e1) {}
+    try { standby.volume = 1; } catch (e2) {}
+    try { audio.volume = 1; } catch (e3) {}
   }
   function cfTick() {
     if (!cfActive) return;
@@ -22605,16 +22669,15 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
      - 아직 준비 안 됐으면: 크로스페이드를 접고 볼륨을 되돌린 뒤 ended → swapFromStandby 경로로 넘긴다 */
   function cfHandleHidden() {
     if (!cfActive) return;
+    // [v42] 페이드 시작 전(대기 곡 준비를 기다리는 중)이면 페이드를 접고 ended → swap 경로에 맡긴다
+    if (cfIsWaiting()) { cfAbortWait(); return; }
     var nextIdx = cfNextIdx;
     var ready = false;
     try { ready = !!standby && !standby.paused && standby.readyState >= 2; } catch (e0) {}
     if (ready) { cfFinish(); return; }
     cfCancel();
     if (nextIdx >= 0 && nextIdx !== current && nextIdx < TOTAL) {
-      if (standbyIdx !== nextIdx) {
-        standbyIdx = nextIdx;
-        try { standby.src = TRACKS[nextIdx].src; try { standby.load(); } catch (e2) {} } catch (e1) { standbyIdx = -1; }
-      }
+      if (standbyIdx !== nextIdx) armStandby(nextIdx);
       try { standby.volume = 1; } catch (e3) {}
     }
     try { audio.volume = 1; } catch (e4) {}
@@ -22623,6 +22686,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     if (!cfActive) return;
     var nextIdx = cfNextIdx;
     cfActive = false;
+    cfFadeStarted = false;
     cfClearTimers();
     cfNextIdx = -1;
     if (nextIdx < 0 || nextIdx === current || nextIdx >= TOTAL) {
@@ -22643,12 +22707,13 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     followPausedUntil = 0;
     if (followBtn) followBtn.hidden = true;
     if (typeof playLogged !== 'undefined') playLogged = false;
-    try { old.pause(); } catch (e4) {}
-    try { old.volume = 1; } catch (e5) {}
-    try { audio.volume = 1; } catch (e6) {}
+    /* [v42] 다음 곡을 볼륨 1·재생 상태로 먼저 확정한 뒤 이전 곡을 놓아 준다 */
+    try { next.volume = 1; } catch (e0) {}
     if (typeof applySpeed === 'function') applySpeed();
     if (typeof ensureGraphForPlay === 'function') ensureGraphForPlay(audio);
     if (audio.paused && !audio.ended) startAudioPlay(true);
+    try { old.pause(); } catch (e4) {}
+    try { old.volume = 1; } catch (e5) {}
     try { old.removeAttribute('src'); old.load(); } catch (e7) {}
     applyTrackMeta();
     syncPlayState();
@@ -23194,6 +23259,18 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   var STORE_AUDIO_FX = 'wnp_audio_fx_v1';
   var AUDIO_CACHE_NAME = 'wnp-audio-offline-v1';
 
+  /* [v42] 오프라인 저장 목록이 바뀌면 Service Worker의 메모리 맵(savedAudio)에도 알려
+     저장한 곡만 SW가 가로채 Range 206으로 서빙하고, 나머지 MP3는 네트워크로 바로 통과하게 한다 */
+  function v42NotifySwAudio(op, url) {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      var sw = navigator.serviceWorker.controller;
+      if (sw && typeof sw.postMessage === 'function') {
+        sw.postMessage({ type: 'wnp-audio-cache', op: op, url: url || '' });
+      }
+    } catch (e) {}
+  }
+
   var offlineItems = {};     // { trackId: { id, url, bytes, savedAt } }
   var offlineBusy = {};      // { trackId: 0~99 }
   var offlineAllBusy = false;
@@ -23450,6 +23527,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
           return Promise.all(pending).then(function () {
             if (changed) v38SaveOfflineMeta();
             v38UpdateOfflineUI();
+            v42NotifySwAudio('sync');
           });
         });
       }).catch(function () {});
@@ -23504,6 +23582,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       }).then(function () {
         offlineItems[t.id] = { id: t.id, url: url, bytes: bytes, savedAt: Date.now() };
         v38SaveOfflineMeta();
+        v42NotifySwAudio('add', url);
         delete offlineBusy[t.id];
         v38UpdateOfflineUI();
         if (!silent) toast('오프라인 저장됨 · ' + t.title + ' (' + v38FmtMB(bytes) + ')');
@@ -23530,7 +23609,10 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     var url = it.url || (t ? absUrl(t.src) : '');
     return caches.open(AUDIO_CACHE_NAME).then(function (cache) {
       return cache.delete(url);
-    }).catch(function () {}).then(function () { return true; });
+    }).catch(function () {}).then(function () {
+      v42NotifySwAudio('delete', url);
+      return true;
+    });
   }
   function v38ClearOffline() {
     if (!Object.keys(offlineItems).length) return;
@@ -23544,7 +23626,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         return cache.keys().then(function (reqs) {
           return Promise.all(reqs.map(function (r) { return cache.delete(r); }));
         });
-      }).catch(function () {});
+      }).then(function () { v42NotifySwAudio('clear'); }).catch(function () {});
     } catch (e) {}
   }
   function v38ToggleOfflineCurrent() {

@@ -1,16 +1,18 @@
-/* 우리 노래 플레이어 — 오프라인 캐시 Service Worker (wnp-shell-v41)
+/* 우리 노래 플레이어 — 오프라인 캐시 Service Worker (wnp-shell-v42)
  *
  * - 앱 셸(html, manifest, 아이콘, 커버 아트)만 미리 캐시한다.
  * - [v38] 사용자가 오프라인 저장한 MP3(Cache 'wnp-audio-offline-v1')만 가로채서
  *   Range: bytes=... 요청을 206 Partial Content + Content-Range/Content-Length 로 잘라 준다
  *   → 오프라인에서도 시크가 매끄럽게 된다.
- * - 저장하지 않은 MP3(약 400MB, Range 요청이 오고 가는 대용량 파일)는 Service Worker가
- *   가로채지 않고 브라우저 기본 처리에 그대로 맡긴다. (오프라인에서도 앱 화면은 열린다)
- * - 'wnp-audio-offline-v1' 캐시는 셸 캐시가 v42, v43… 으로 올라가도 절대 지우지 않는다.
+ * - [v42] 오프라인 저장한 MP3 목록을 메모리(savedAudio)에 들고 있다가, 그 곡만 가로챈다.
+ *   저장하지 않은 MP3는 event.respondWith 를 아예 붙이지 않고 네트워크로 바로 통과시켜
+ *   브라우저 기본 Range 스트리밍·선버퍼링을 그대로 쓰게 한다 (곡 전환 때 SW 왕복 없음).
+ *   SW가 새로 깨어나 목록을 읽기 전에도, 오프라인이면 캐시를 직접 확인해 저장 곡을 서빙한다.
+ * - 'wnp-audio-offline-v1' 캐시는 셸 캐시가 v43, v44… 으로 올라가도 절대 지우지 않는다.
  * - 페이지 이동은 network-first(온라인이면 최신, 오프라인이면 캐시된 셸).
  * - 정적 자산은 cache-first + 백그라운드 갱신.
  */
-var CACHE_NAME = 'wnp-shell-v41';
+var CACHE_NAME = 'wnp-shell-v42';
 var AUDIO_CACHE = 'wnp-audio-offline-v1';
 var SHELL = [
   './',
@@ -122,6 +124,53 @@ self.addEventListener('activate', function (event) {
   );
 });
 
+/* ============================================================
+   [v42] 오프라인 저장된 MP3 목록 — 메모리 맵(URL → 1)
+   - SW가 깨어날 때 'wnp-audio-offline-v1'.keys() 로 한 번 채운다.
+   - 페이지가 저장/해제/전체 삭제/동기화 때 postMessage 로 알려 주면 즉시 반영한다.
+   - 아직 목록을 읽기 전(savedAudio === null)이나 목록에 없는 곡은
+     온라인이면 event.respondWith 없이 그대로 통과시킨다.
+   ============================================================ */
+var savedAudio = null;
+var savedAudioLoading = null;
+
+function loadSavedAudio() {
+  if (savedAudio) return Promise.resolve(savedAudio);
+  if (savedAudioLoading) return savedAudioLoading;
+  savedAudioLoading = caches.open(AUDIO_CACHE).then(function (cache) {
+    return cache.keys();
+  }).then(function (reqs) {
+    var map = {};
+    for (var i = 0; i < reqs.length; i++) map[reqs[i].url] = 1;
+    savedAudio = map;
+    savedAudioLoading = null;
+    return map;
+  }).catch(function () {
+    savedAudio = {};
+    savedAudioLoading = null;
+    return savedAudio;
+  });
+  return savedAudioLoading;
+}
+loadSavedAudio();
+
+self.addEventListener('message', function (event) {
+  var msg = event.data || {};
+  if (!msg || msg.type !== 'wnp-audio-cache') return;
+  loadSavedAudio().then(function (map) {
+    if (msg.op === 'add' && msg.url) {
+      map[msg.url] = 1;
+    } else if (msg.op === 'delete' && msg.url) {
+      delete map[msg.url];
+    } else if (msg.op === 'clear') {
+      for (var k in map) if (Object.prototype.hasOwnProperty.call(map, k)) delete map[k];
+    } else if (msg.op === 'sync') {
+      savedAudio = null;
+      loadSavedAudio();
+    }
+  });
+});
+
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
@@ -130,10 +179,16 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // [v38] 오프라인 저장한 .mp3 만 가로채 Range(206) 지원으로 서빙한다.
-  // 저장하지 않은 .mp3 · 기타 대용량 미디어는 예전처럼 그대로 통과 (Range 요청·부분 다운로드 안전)
+  // [v42] 오프라인 저장한 .mp3 또는 오프라인일 때만 가로채 Range(206) 지원으로 서빙한다.
+  // 저장하지 않은 .mp3 는 온라인에서 event.respondWith 를 붙이지 않고 그대로 통과시켜
+  // 브라우저 기본 Range 스트리밍·선버퍼링을 그대로 쓴다 (곡 전환 끊김 방지).
   if (/\.mp3$/i.test(url.pathname)) {
-    event.respondWith(serveMp3(req, url));
+    var href = url.href;
+    var knownSaved = !!(savedAudio && savedAudio[href]);
+    var offline = !!(self.navigator && self.navigator.onLine === false);
+    if (knownSaved || offline) {
+      event.respondWith(serveMp3(req, url));
+    }
     return;
   }
   var isAudio = req.destination === 'audio' ||
