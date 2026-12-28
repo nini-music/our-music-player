@@ -2473,7 +2473,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         <div class="mood-head">
           <span class="mood-kicker"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg>AI 무드 추천</span>
           <h2 class="mood-title" id="moodTitle">지금 기분 적으면 플리 짜 줄게</h2>
-          <p class="mood-sub">기분·날씨·상황을 한 줄로 적어 봐. 367곡의 무드·설명·가사까지 훑어서 딱 맞는 곡을 골라 줄게.</p>
+          <p class="mood-sub">기분·날씨·상황을 한 줄로 적어 봐. 368곡의 무드·설명·가사까지 훑어서 딱 맞는 곡을 골라 줄게.</p>
         </div>
         <form class="mood-form" id="moodForm" role="search" aria-label="AI 무드 추천">
           <div class="mood-box">
@@ -14819,6 +14819,44 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     ] }
   ];
 
+  var KIMI_WA_DOKO_E_LYRICS = [
+    { sec: "Verse 1", lines: [
+      "水面に光が揺れてる　この場所の向こうで",
+      "いつだって遠慮のない仲　ふたり一緒に",
+      "僕らはお互いすくすくと育ってきたね",
+      "だけど君を送り出すことになって　胸が切ないよ"
+    ] },
+    { sec: "Hook", lines: [
+      "君はいったいどこへ行ったの",
+      "ずっと一緒にいようって約束したじゃないか　なのに",
+      "君は僕の目の前に見えない",
+      "残ってるのは　君の黒い筋の写真だけ"
+    ] },
+    { sec: "Verse 2", lines: [
+      "少しずつ変わっていく僕の間に",
+      "君はどこへ隠れたの　見えなくて",
+      "君はいったいどこへ行ったの",
+      "君と一緒にしたいことがたくさんあったんだ　でも",
+      "君は目の前に見えない　残ったのは君の黒い筋の写真だけ"
+    ] },
+    { sec: "Bridge", lines: [
+      "ふたりで見た空　ふたりで歩いた道",
+      "まだ全部残ってるのに　君だけいない",
+      "さよならじゃなくて　ありがとうって言いたかった",
+      "夢の中でもいいから　もう一度だけ呼ばせて"
+    ] },
+    { sec: "Hook", lines: [
+      "君はいったいどこへ行ったの",
+      "ずっと一緒にいようって約束したじゃないか　なのに",
+      "君は僕の目の前に見えない",
+      "残ってるのは　君の黒い筋の写真だけ"
+    ] },
+    { sec: "Outro", lines: [
+      "またね　またね　きっとまた会えるよ",
+      "君の写真を抱いて　今日も眠るね"
+    ] }
+  ];
+
   /* ---------- 앨범 ---------- */
   var ALBUMS = [
     { key: 'all', label: '전체', desc: '전체 앨범 모아 듣기 — 밤 독백부터 회귀 피날레, 힙합·랩 믹스테이프까지 계속 추가되는 우리 노래 전부.' },
@@ -14875,7 +14913,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     { key: 'tunnel_run', label: '야간 드라이브, 서울 터널', desc: '야간 드라이브, 서울 터널 — 남산 아래 야경과 한남대교 위 강바람, 올림픽대로와 새벽 톨게이트까지. 질주감 있는 신스·베이스 위로 달리는 야간 드라이브 트랩·하이프 랩 10곡.' },
     { key: 'pojang_jazz', label: '새벽 포장마차, 재즈 그루브', desc: '새벽 포장마차, 재즈 그루브 — 불 켜진 포장마차 자리와 모락모락 우동 김, 을지로 골목 주전자 소리부터 새벽 해장까지. 따뜻한 색소폰과 로즈 피아노, 그루비한 재즈 힙합 드럼 위로 여유롭게 얹은 재즈 힙합 랩 10곡.' },
     { key: 'final_cypher', label: '크리스마스 새벽, 마지막 Cypher', desc: '크리스마스 새벽, 마지막 Cypher — 크리스마스 새벽 네 시와 100번째 트랙, 우리라는 이름과 366개의 노래, 커튼콜까지. 웅장한 브라스와 피아노, 묵직한 드럼 위에 울리는 100곡 대피날레의 마지막 힙합 랩 10곡.' },
-    { key: 'quick_flip', label: '휙 꺾어 올려 (Single)', desc: '휙 꺾어 올려 (Single) — 새벽 두 시 젖은 서울 아스팔트 위로 짧게 끊어 올리는 날카로운 힙합 랩 1곡 수록.' }
+    { key: 'quick_flip', label: '휙 꺾어 올려 (Single)', desc: '휙 꺾어 올려 (Single) — 새벽 두 시 젖은 서울 아스팔트 위로 짧게 끊어 올리는 날카로운 힙합 랩 1곡 수록.' },
+    { key: 'kimi_wa_doko_e', label: '君はどこへ (Single)', desc: '君はどこへ (Single) — 저녁 햇살이 물결에 부서지는 강변 길, 잔잔한 피아노와 기타 루프 위로 남자 보컬이 그리움을 읊는 일본어 감성 힙합·멜로딕 랩 1곡 수록.' }
   ];
 
   /* ---------- 트랙 목록 ---------- */
@@ -18550,6 +18589,16 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       art: './assets/album-quick-flip.png',
       durText: '1:33', durFallback: 93.84, label: '#D04A36',
       lyrCount: 22, lyrics: QUICK_FLIP_LYRICS
+    },
+    {
+      id: 'kimi_wa_doko_e', num: '368', album: 'kimi_wa_doko_e',
+      title: '君はどこへ', short: '君はどこへ', artist: '기니',
+      mood: '일본어 감성 멜로딕 힙합 랩',
+      desc: '"水面に光が揺れてる　この場所の向こうで" — 저녁 햇살이 물결에 부서지는 강변 길을 배경으로, 잔잔한 피아노와 기타 루프·묵직한 베이스 위로 담담하게 읊조리다 멜로디로 번지는 일본어 감성 힙합·멜로딕 랩. 남자 보컬이 그리움과 이별의 마음을 노래한다.',
+      src: './assets/kimi-wa-doko-e.mp3',
+      art: './assets/album-kimi-wa-doko-e.png',
+      durText: '1:58', durFallback: 118.944, label: '#D9A05B',
+      lyrCount: 23, lyrics: KIMI_WA_DOKO_E_LYRICS
     }
   ];
 
@@ -18773,7 +18822,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     return a ? (a.desc || '') : '';
   }
   function albumCover(key) {
-    // 공식 앨범 자켓 54장 — 키를 파일명 규칙(album-<kebab-key>.png)으로 그대로 찾는다
+    // 공식 앨범 자켓 55장 — 키를 파일명 규칙(album-<kebab-key>.png)으로 그대로 찾는다
     if (key && key !== 'all') return './assets/album-' + String(key).replace(/_/g, '-') + '.png';
     var ids = albumTracks(key);
     return ids.length ? TRACKS[ids[0]].art : './icon-512.png';

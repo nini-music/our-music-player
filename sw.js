@@ -1,4 +1,4 @@
-/* 우리 노래 플레이어 — 오프라인 캐시 Service Worker (wnp-shell-v39)
+/* 우리 노래 플레이어 — 오프라인 캐시 Service Worker (wnp-shell-v40)
  *
  * - 앱 셸(html, manifest, 아이콘, 커버 아트)만 미리 캐시한다.
  * - [v38] 사용자가 오프라인 저장한 MP3(Cache 'wnp-audio-offline-v1')만 가로채서
@@ -6,11 +6,11 @@
  *   → 오프라인에서도 시크가 매끄럽게 된다.
  * - 저장하지 않은 MP3(약 400MB, Range 요청이 오고 가는 대용량 파일)는 Service Worker가
  *   가로채지 않고 브라우저 기본 처리에 그대로 맡긴다. (오프라인에서도 앱 화면은 열린다)
- * - 'wnp-audio-offline-v1' 캐시는 셸 캐시가 v40, v41… 으로 올라가도 절대 지우지 않는다.
+ * - 'wnp-audio-offline-v1' 캐시는 셸 캐시가 v41, v42… 으로 올라가도 절대 지우지 않는다.
  * - 페이지 이동은 network-first(온라인이면 최신, 오프라인이면 캐시된 셸).
  * - 정적 자산은 cache-first + 백그라운드 갱신.
  */
-var CACHE_NAME = 'wnp-shell-v39';
+var CACHE_NAME = 'wnp-shell-v40';
 var AUDIO_CACHE = 'wnp-audio-offline-v1';
 var SHELL = [
   './',
@@ -92,6 +92,7 @@ var SHELL = [
   './assets/album-pojang-jazz.png',
   './assets/album-final-cypher.png',
   './assets/album-quick-flip.png',
+  './assets/album-kimi-wa-doko-e.png',
   './assets/art-warm-xmas.png',
   './assets/icon-512.png'
 ];
