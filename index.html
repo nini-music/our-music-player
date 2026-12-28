@@ -2389,6 +2389,32 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   .v38-rate-label { display: none; }
 }
 </style>
+<!-- v41-bilingual: 日韓 이중 가사 — 일본어 원문 아래 한국어 번역 보조 줄 (wnp-shell-v41) -->
+<style id="v41-bilingual-css">
+/* [v41] 日韓 이중 가사
+   - 지금 재생 스크롤 가사: .ly-line 안에 원문 + .ly-sub(번역) 보조 줄
+   - 가사 감성 카드 목록: 두 줄짜리 항목(.v34-lyc-line.is-multi)은 줄바꿈 그대로 표시 */
+#lyrics .ly-line .ly-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: .72em;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  opacity: .72;
+  text-shadow: none;
+}
+#lyrics .ly-line.is-active .ly-sub { opacity: .92; font-weight: 700; }
+#lyrics .ly-line.is-past .ly-sub { opacity: .8; }
+@media (max-width: 959px) {
+  #lyrics .ly-line .ly-sub { font-size: .74em; line-height: 1.36; }
+}
+.v34-lyc-line.is-multi {
+  height: auto; min-height: 30px; padding: 6px 12px;
+  border-radius: 14px;
+  white-space: pre-line; line-height: 1.35; text-align: left;
+}
+</style>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -2473,7 +2499,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         <div class="mood-head">
           <span class="mood-kicker"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg>AI 무드 추천</span>
           <h2 class="mood-title" id="moodTitle">지금 기분 적으면 플리 짜 줄게</h2>
-          <p class="mood-sub">기분·날씨·상황을 한 줄로 적어 봐. 368곡의 무드·설명·가사까지 훑어서 딱 맞는 곡을 골라 줄게.</p>
+          <p class="mood-sub">기분·날씨·상황을 한 줄로 적어 봐. 371곡의 무드·설명·가사까지 훑어서 딱 맞는 곡을 골라 줄게.</p>
         </div>
         <form class="mood-form" id="moodForm" role="search" aria-label="AI 무드 추천">
           <div class="mood-box">
@@ -14819,41 +14845,165 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     ] }
   ];
 
+  /* [v41] 日韓 이중 가사 — 각 줄은 { text: 일본어 원문, sub: 한국어 번역 } (번역은 원문 바로 아래 보조 줄) */
   var KIMI_WA_DOKO_E_LYRICS = [
     { sec: "Verse 1", lines: [
-      "水面に光が揺れてる　この場所の向こうで",
-      "いつだって遠慮のない仲　ふたり一緒に",
-      "僕らはお互いすくすくと育ってきたね",
-      "だけど君を送り出すことになって　胸が切ないよ"
+      { text: "水面に光が揺れてる　この場所の向こうで", sub: "윤슬 떠다니는 이 곳 너머에서" },
+      { text: "いつだって遠慮のない仲　ふたり一緒に", sub: "언제든 우린 너나들이니 우리 함께" },
+      { text: "僕らはお互いすくすくと育ってきたね", sub: "우리는 서로 도담도담 지냈었지" },
+      { text: "だけど君を送り出すことになって　胸が切ないよ", sub: "하지만 너를 떠나보내니 내 맘이 아련하다" }
     ] },
     { sec: "Hook", lines: [
-      "君はいったいどこへ行ったの",
-      "ずっと一緒にいようって約束したじゃないか　なのに",
-      "君は僕の目の前に見えない",
-      "残ってるのは　君の黒い筋の写真だけ"
+      { text: "君はいったいどこへ行ったの", sub: "넌 도대체 어디를 간거니" },
+      { text: "ずっと一緒にいようって約束したじゃないか　なのに", sub: "나와 함께 오래오래 살자 했잖아 하지만" },
+      { text: "君は僕の目の前に見えない", sub: "넌 나의 눈 앞에 보이질 않아" },
+      { text: "残ってるのは　君の黒い筋の写真だけ", sub: "남은건 너의 검은 줄 사진뿐" }
     ] },
     { sec: "Verse 2", lines: [
-      "少しずつ変わっていく僕の間に",
-      "君はどこへ隠れたの　見えなくて",
-      "君はいったいどこへ行ったの",
-      "君と一緒にしたいことがたくさんあったんだ　でも",
-      "君は目の前に見えない　残ったのは君の黒い筋の写真だけ"
+      { text: "少しずつ変わっていく僕の間に", sub: "내가 시나브로하는 동안" },
+      { text: "君はどこへ隠れたの　見えなくて", sub: "넌 어디로 숨었는지 보이질 않구나" },
+      { text: "君はいったいどこへ行ったの", sub: "넌 도대체 어디를 간거니" },
+      { text: "君と一緒にしたいことがたくさんあったんだ　でも", sub: "너와 함께 하고 싶은게 참 많아 하지만" },
+      { text: "君は目の前に見えない　残ったのは君の黒い筋の写真だけ", sub: "넌 나의 눈 앞에 보이질 않아 남은 너의 검은 줄 사진 뿐" }
     ] },
     { sec: "Bridge", lines: [
-      "ふたりで見た空　ふたりで歩いた道",
-      "まだ全部残ってるのに　君だけいない",
-      "さよならじゃなくて　ありがとうって言いたかった",
-      "夢の中でもいいから　もう一度だけ呼ばせて"
+      { text: "ふたりで見た空　ふたりで歩いた道", sub: "둘이서 본 하늘, 둘이서 걸었던 길" },
+      { text: "まだ全部残ってるのに　君だけいない", sub: "아직 다 남아 있는데 너만 없어" },
+      { text: "さよならじゃなくて　ありがとうって言いたかった", sub: "작별 말고 고맙다고 말하고 싶었어" },
+      { text: "夢の中でもいいから　もう一度だけ呼ばせて", sub: "꿈속이라도 좋으니까 한 번만 다시 불러 보게 해 줘" }
     ] },
     { sec: "Hook", lines: [
-      "君はいったいどこへ行ったの",
-      "ずっと一緒にいようって約束したじゃないか　なのに",
-      "君は僕の目の前に見えない",
-      "残ってるのは　君の黒い筋の写真だけ"
+      { text: "君はいったいどこへ行ったの", sub: "넌 도대체 어디를 간거니" },
+      { text: "ずっと一緒にいようって約束したじゃないか　なのに", sub: "나와 함께 오래오래 살자 했잖아 하지만" },
+      { text: "君は僕の目の前に見えない", sub: "넌 나의 눈 앞에 보이질 않아" },
+      { text: "残ってるのは　君の黒い筋の写真だけ", sub: "남은건 너의 검은 줄 사진뿐" }
     ] },
     { sec: "Outro", lines: [
-      "またね　またね　きっとまた会えるよ",
-      "君の写真を抱いて　今日も眠るね"
+      { text: "またね　またね　きっとまた会えるよ", sub: "또 봐, 또 봐, 분명 또 만날 수 있어" },
+      { text: "君の写真を抱いて　今日も眠るね", sub: "너의 사진을 안고 오늘도 잠들게" }
+    ] }
+  ];
+
+  var KIMI_WA_DOKO_E_KO_LYRICS = [
+    { sec: "Verse 1", lines: [
+      "윤슬 떠다니는 이 곳 너머에서",
+      "언제든 우린 너나들이니 우리 함께",
+      "우리는 서로 도담도담 지냈었지",
+      "하지만 너를 떠나보내니 내 맘이 아련하다"
+    ] },
+    { sec: "Hook", lines: [
+      "넌 도대체 어디를 간거니",
+      "나와 함께 오래오래 살자 했잖아 하지만",
+      "넌 나의 눈 앞에 보이질 않아",
+      "남은건 너의 검은 줄 사진뿐"
+    ] },
+    { sec: "Verse 2", lines: [
+      "내가 시나브로하는 동안 넌 어디로 숨었는지 보이질 않구나",
+      "넌 도대체 어디를 간거니",
+      "너와 함께 하고 싶은게 참 많아 하지만",
+      "넌 나의 눈 앞에 보이질 않아 남은 너의 검은 줄 사진 뿐"
+    ] },
+    { sec: "Bridge", lines: [
+      "둘이서 본 하늘 둘이서 걸었던 길",
+      "아직 다 남아 있는데 너만 없어",
+      "작별 말고 고맙다고 말하고 싶었어",
+      "꿈속이라도 좋으니까 한 번만 다시 불러 보게 해 줘"
+    ] },
+    { sec: "Hook", lines: [
+      "넌 도대체 어디를 간거니",
+      "나와 함께 오래오래 살자 했잖아 하지만",
+      "넌 나의 눈 앞에 보이질 않아",
+      "남은건 너의 검은 줄 사진뿐"
+    ] },
+    { sec: "Outro", lines: [
+      "또 봐 또 봐 분명 또 만날 수 있어",
+      "너의 사진을 안고 오늘도 잠들게"
+    ] }
+  ];
+
+  var FOUR_AM_CLOCKHAND_LYRICS = [
+    { sec: "Verse 1", lines: [
+      "형광등 꺼진 교실 창밖엔 아직 밤",
+      "책상 위 시계는 또 어제로 걸어가",
+      "아무도 없는 복도 내 발소리만 남아",
+      "괜찮은 척 웃었던 어제가 자꾸 밟혀",
+      "멈춘 듯한 초침이 귀를 찔러 대",
+      "다들 잠든 도시에 나만 깨어 있네",
+      "책장 사이에 끼운 구겨진 종이쪽지",
+      "오늘도 버텨 봐 그 글씨가 번져 가"
+    ] },
+    { sec: "Pre-Chorus", lines: [
+      "시계바늘을 거꾸로 돌려 봐도",
+      "끝내 지워지지 않는 그 말 한마디",
+      "수백 번을 다시 오늘 아침으로 와도",
+      "난 여전히 같은 창문 앞에 서 있어"
+    ] },
+    { sec: "Chorus", lines: [
+      "다 끝난 줄 알았던 새벽이 또 와",
+      "소리쳐도 벽만 울리는 이 방 안에서",
+      "부서진 시간 조각 꼭 쥔 채로 서서",
+      "이번엔 도망치지 않고 끝까지 버텨"
+    ] },
+    { sec: "Verse 2", lines: [
+      "빗방울 떨어지는 운동장 가로등 아래",
+      "혼자 버려진 줄 알았던 어젯밤의 그림자",
+      "뒤돌아보니 문가에 서 있던 두 친구",
+      "말없이 내민 어깨에 숨을 다시 쉬어"
+    ] },
+    { sec: "Bridge", lines: [
+      "창틀에 번지는 첫 번째 푸른 빛",
+      "되감기 버튼은 이제 내가 부술게",
+      "수많은 밤을 건너온 어제의 나에게",
+      "잘 버텼다고 조용히 고개를 끄덕여"
+    ] },
+    { sec: "Final Chorus", lines: [
+      "다 끝난 줄 알았던 새벽이 지나가",
+      "소리쳐도 벽만 울리던 이 방 문을 열어",
+      "부서진 시간 조각 이제는 내려놓고",
+      "멈춰 있던 시계를 처음으로 앞으로 돌려"
+    ] }
+  ];
+
+  var FOUR_AM_CLOCKHAND_EN_LYRICS = [
+    { sec: "Verse 1", lines: [
+      "Classroom lights are out, it is still night outside the window",
+      "The clock on the desk walks back to yesterday again",
+      "In the empty hallway only my footsteps remain",
+      "The yesterday I smiled through keeps getting stepped on",
+      "The second hand that seems frozen stabs into my ears",
+      "In a city where everyone sleeps only I am awake",
+      "A crumpled note tucked between the pages",
+      "Hang in there today too the letters start to blur"
+    ] },
+    { sec: "Pre-Chorus", lines: [
+      "Even if I turn the clock hands backwards",
+      "There is that one word that never gets erased",
+      "Even if I come back to this morning hundreds of times",
+      "I am still standing at the same window"
+    ] },
+    { sec: "Chorus", lines: [
+      "The dawn I thought was over comes again",
+      "In this room where my screams only hit the walls",
+      "Standing here clutching the shattered pieces of time",
+      "This time I will not run I will hold on to the end"
+    ] },
+    { sec: "Verse 2", lines: [
+      "Under the streetlight in the schoolyard rain is falling",
+      "Last night shadow I thought was left behind alone",
+      "I look back two friends are standing by the door",
+      "On the shoulder they offer without a word I breathe again"
+    ] },
+    { sec: "Bridge", lines: [
+      "The first blue light is spreading across the window frame",
+      "Now I will break the rewind button with my own hands",
+      "To the me of yesterday who crossed so many nights",
+      "I nod quietly and tell myself you made it through"
+    ] },
+    { sec: "Final Chorus", lines: [
+      "The dawn I thought was over passes",
+      "I open the door of this room where screams only echoed",
+      "Now I set down the shattered pieces of time",
+      "And for the first time I turn the stopped clock forward"
     ] }
   ];
 
@@ -14914,7 +15064,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     { key: 'pojang_jazz', label: '새벽 포장마차, 재즈 그루브', desc: '새벽 포장마차, 재즈 그루브 — 불 켜진 포장마차 자리와 모락모락 우동 김, 을지로 골목 주전자 소리부터 새벽 해장까지. 따뜻한 색소폰과 로즈 피아노, 그루비한 재즈 힙합 드럼 위로 여유롭게 얹은 재즈 힙합 랩 10곡.' },
     { key: 'final_cypher', label: '크리스마스 새벽, 마지막 Cypher', desc: '크리스마스 새벽, 마지막 Cypher — 크리스마스 새벽 네 시와 100번째 트랙, 우리라는 이름과 366개의 노래, 커튼콜까지. 웅장한 브라스와 피아노, 묵직한 드럼 위에 울리는 100곡 대피날레의 마지막 힙합 랩 10곡.' },
     { key: 'quick_flip', label: '휙 꺾어 올려 (Single)', desc: '휙 꺾어 올려 (Single) — 새벽 두 시 젖은 서울 아스팔트 위로 짧게 끊어 올리는 날카로운 힙합 랩 1곡 수록.' },
-    { key: 'kimi_wa_doko_e', label: '君はどこへ (Single)', desc: '君はどこへ (Single) — 저녁 햇살이 물결에 부서지는 강변 길, 잔잔한 피아노와 기타 루프 위로 남자 보컬이 그리움을 읊는 일본어 감성 힙합·멜로딕 랩 1곡 수록.' }
+    { key: 'kimi_wa_doko_e', label: '君はどこへ (Single)', desc: '君はどこへ (Single) — 저녁 햇살이 물결에 부서지는 강변 길, 잔잔한 피아노와 기타 루프 위로 남자 보컬이 그리움을 읊는 일본어 감성 힙합·멜로딕 랩. 일본어 원곡과 한국어 버전 2곡 수록.' },
+    { key: '4am_clockhand', label: '새벽 4시의 시계바늘 (Single)', desc: '새벽 4시의 시계바늘 (Single) — 새벽 네 시 불 꺼진 교실과 텅 빈 복도, 책상 위 알람시계와 구겨진 쪽지. 단조 피아노·왜곡된 베이스·트랩 드럼과 초침 퍼커션 위로 번지는 다크 이모 랩, 한국어 원곡과 영어 버전 2곡 수록.' }
   ];
 
   /* ---------- 트랙 목록 ---------- */
@@ -18599,6 +18750,36 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       art: './assets/album-kimi-wa-doko-e.png',
       durText: '1:58', durFallback: 118.944, label: '#D9A05B',
       lyrCount: 23, lyrics: KIMI_WA_DOKO_E_LYRICS
+    },
+    {
+      id: 'kimi_wa_doko_e_ko', num: '369', album: 'kimi_wa_doko_e',
+      title: '君はどこへ (한국어 Ver.)', short: '君はどこへ (한국어 Ver.)', artist: '기니',
+      mood: '한국어 감성 멜로딕 힙합 랩',
+      desc: '"윤슬 떠다니는 이 곳 너머에서" — 「君はどこへ」의 한국어 버전. 저녁 햇살이 물결에 부서지는 강변 길을 배경으로, 잔잔한 피아노와 기타 루프·묵직한 베이스 위로 담담하게 읊조리다 멜로디로 번지는 한국어 감성 힙합·멜로딕 랩. 남자 보컬이 그리움과 이별의 마음을 노래한다.',
+      src: './assets/kimi-wa-doko-e-ko.mp3',
+      art: './assets/album-kimi-wa-doko-e.png',
+      durText: '1:58', durFallback: 118.2, label: '#D9A05B',
+      lyrCount: 22, lyrics: KIMI_WA_DOKO_E_KO_LYRICS
+    },
+    {
+      id: 'four_am_clockhand', num: '370', album: '4am_clockhand',
+      title: '새벽 4시의 시계바늘', short: '새벽 4시의 시계바늘',
+      mood: '다크 이모 랩',
+      desc: '"형광등 꺼진 교실 창밖엔 아직 밤" — 새벽 네 시 불 꺼진 교실과 아무도 없는 복도, 책상 위 시계와 구겨진 쪽지. 단조 피아노·왜곡된 베이스·트랩 드럼과 초침 퍼커션 위에 건조하게 읊다가 코러스에서 목이 긁히는 샤우팅으로 터지는 다크 이모 랩. 멈춰 있던 시계바늘을 처음으로 앞으로 돌려 보는 남자 보컬의 노래다.',
+      src: './assets/4am-clockhand.mp3',
+      art: './assets/album-4am-clockhand.png',
+      durText: '2:00', durFallback: 120.12, label: '#6E86A8',
+      lyrCount: 28, lyrics: FOUR_AM_CLOCKHAND_LYRICS
+    },
+    {
+      id: 'four_am_clockhand_en', num: '371', album: '4am_clockhand',
+      title: '4AM Clockhand (English Ver.)', short: '4AM Clockhand (English Ver.)',
+      mood: '다크 이모 랩 (English Ver.)',
+      desc: '"Classroom lights are out, it is still night outside the window" — 「새벽 4시의 시계바늘」의 영어 버전. 새벽 네 시 불 꺼진 교실과 텅 빈 복도에서, 단조 피아노·왜곡된 베이스·트랩 드럼·초침 퍼커션 위로 담담하게 읊다가 코러스에서 목이 긁히는 샤우팅으로 터지는 영어 다크 이모 랩. 멈춰 있던 시계를 처음으로 앞으로 돌려 보는 남자 보컬의 노래다.',
+      src: './assets/4am-clockhand-en.mp3',
+      art: './assets/album-4am-clockhand.png',
+      durText: '2:00', durFallback: 120.288, label: '#6E86A8',
+      lyrCount: 28, lyrics: FOUR_AM_CLOCKHAND_EN_LYRICS
     }
   ];
 
@@ -18822,7 +19003,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     return a ? (a.desc || '') : '';
   }
   function albumCover(key) {
-    // 공식 앨범 자켓 55장 — 키를 파일명 규칙(album-<kebab-key>.png)으로 그대로 찾는다
+    // 공식 앨범 자켓 56장 — 키를 파일명 규칙(album-<kebab-key>.png)으로 그대로 찾는다
     if (key && key !== 'all') return './assets/album-' + String(key).replace(/_/g, '-') + '.png';
     var ids = albumTracks(key);
     return ids.length ? TRACKS[ids[0]].art : './icon-512.png';
@@ -19338,6 +19519,11 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
   }
 
   /* ---------- 검색 ---------- */
+  /* [v41] 가사 줄(문자열 또는 { text, sub } 이중 가사)을 검색·카드용 한 문자열로 */
+  function lyricLinePlain(line) {
+    if (line && typeof line === 'object') return String(line.text || '') + (line.sub ? '\n' + line.sub : '');
+    return String(line == null ? '' : line);
+  }
   var _searchHay = null;
   var searchResultIndices = [];
   var searchResultQuery = '';
@@ -19349,7 +19535,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       if (t.lyrics && t.lyrics.length) {
         for (var s = 0; s < t.lyrics.length; s++) {
           var lines = t.lyrics[s].lines || [];
-          for (var l = 0; l < lines.length; l++) parts.push(lines[l]);
+          for (var l = 0; l < lines.length; l++) parts.push(lyricLinePlain(lines[l]));
         }
       }
       _searchHay[i] = parts.join('\n').toLowerCase();
@@ -19502,7 +19688,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         var parts = [];
         for (var s = 0; s < t.lyrics.length; s++) {
           var lines = t.lyrics[s].lines || [];
-          for (var l = 0; l < lines.length; l++) parts.push(lines[l]);
+          for (var l = 0; l < lines.length; l++) parts.push(lyricLinePlain(lines[l]));
         }
         ly = parts.join(' ');
       }
@@ -19886,11 +20072,21 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       h.textContent = sec.sec;
       secEl.appendChild(h);
       sec.lines.forEach(function (line) {
+        /* [v41] 가사 줄은 문자열 또는 { text, sub } — sub 는 원문 바로 아래 붙는 번역 보조 줄 */
+        var mainText = (line && typeof line === 'object') ? (line.text || '') : line;
+        var subText = (line && typeof line === 'object' && line.sub) ? line.sub : '';
         var p = document.createElement('p');
-        p.className = 'ly-line';
-        p.textContent = line;
+        p.className = 'ly-line' + (subText ? ' has-sub' : '');
+        p.textContent = mainText;
+        if (subText) {
+          var subEl = document.createElement('span');
+          subEl.className = 'ly-sub';
+          subEl.setAttribute('lang', 'ko');
+          subEl.textContent = subText;
+          p.appendChild(subEl);
+        }
         secEl.appendChild(p);
-        lyricLines.push({ el: p, text: line, start: 0, end: 0 });
+        lyricLines.push({ el: p, text: mainText, sub: subText, start: 0, end: 0 });
       });
       lyricsEl.appendChild(secEl);
     });
@@ -22589,7 +22785,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       for (var i = 0; i < t.lyrics.length; i++) {
         var sec = t.lyrics[i];
         if (!sec || !sec.lines) continue;
-        for (var j = 0; j < sec.lines.length; j++) out.push(String(sec.lines[j]));
+        for (var j = 0; j < sec.lines.length; j++) out.push(lyricLinePlain(sec.lines[j]));
       }
     }
     return out;
@@ -22630,7 +22826,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     var html = '';
     for (var i = 0; i < lyCard.lines.length; i++) {
       var on = lyCard.selected.indexOf(i) !== -1;
-      html += '<button type="button" class="v34-lyc-line' + (on ? ' is-on' : '') + '" data-lyc-line="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(lyCard.lines[i]) + '</button>';
+      var multi = String(lyCard.lines[i]).indexOf('\n') !== -1;
+      html += '<button type="button" class="v34-lyc-line' + (multi ? ' is-multi' : '') + (on ? ' is-on' : '') + '" data-lyc-line="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(lyCard.lines[i]) + '</button>';
     }
     box.innerHTML = html;
     if (cnt) cnt.textContent = lyCard.selected.length + '/4';
@@ -22668,13 +22865,17 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     try { g.drawImage(img, sx, sy, sw, sh, x, y, w, h); } catch (e) {}
   }
   function wrapCanvasLines(g, text, maxW) {
-    var words = String(text || '').split(/\s+/), rows = [], cur = '';
-    for (var i = 0; i < words.length; i++) {
-      var test = cur ? (cur + ' ' + words[i]) : words[i];
-      if (cur && g.measureText(test).width > maxW) { rows.push(cur); cur = words[i]; }
-      else cur = test;
+    /* [v41] 줄바꿈(\n)이 있으면 그 자리에서 먼저 줄을 나눈다 — 원문/번역 두 줄 가사용 */
+    var segs = String(text || '').split(/\r?\n/), rows = [];
+    for (var s = 0; s < segs.length; s++) {
+      var words = segs[s].split(/\s+/), cur = '';
+      for (var i = 0; i < words.length; i++) {
+        var test = cur ? (cur + ' ' + words[i]) : words[i];
+        if (cur && g.measureText(test).width > maxW) { rows.push(cur); cur = words[i]; }
+        else cur = test;
+      }
+      if (cur) rows.push(cur);
     }
-    if (cur) rows.push(cur);
     return rows.length ? rows : [''];
   }
   function loadCardCover(t, cb) {
@@ -22765,7 +22966,10 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       /* 한 줄이 두 줄로 어색하게 쪼개지지 않도록, 먼저 글자 크기를 살짝 줄여 한 줄에 맞춘다 */
       var fitsOneRow = function () {
         g.font = '800 ' + baseSize + 'px ' + LY_FONT;
-        for (var fi = 0; fi < n; fi++) if (g.measureText(lines[fi]).width > maxW) return false;
+        for (var fi = 0; fi < n; fi++) {
+          var segs = String(lines[fi]).split(/\r?\n/);
+          for (var si = 0; si < segs.length; si++) if (g.measureText(segs[si]).width > maxW) return false;
+        }
         return true;
       };
       var fitGuard = 0;
