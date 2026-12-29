@@ -1,4 +1,4 @@
-/* 우리 노래 플레이어 — 오프라인 캐시 Service Worker (wnp-shell-v43)
+/* 우리 노래 플레이어 — 오프라인 캐시 Service Worker (wnp-shell-v44)
  *
  * - 앱 셸(html, manifest, 아이콘, 커버 아트)만 미리 캐시한다.
  * - [v38] 사용자가 오프라인 저장한 MP3(Cache 'wnp-audio-offline-v1')만 가로채서
@@ -8,14 +8,15 @@
  *   저장하지 않은 MP3는 event.respondWith 를 아예 붙이지 않고 네트워크로 바로 통과시켜
  *   브라우저 기본 Range 스트리밍·선버퍼링을 그대로 쓰게 한다 (곡 전환 때 SW 왕복 없음).
  *   SW가 새로 깨어나 목록을 읽기 전에도, 오프라인이면 캐시를 직접 확인해 저장 곡을 서빙한다.
- * - 'wnp-audio-offline-v1' 캐시는 셸 캐시가 v43, v44… 으로 올라가도 절대 지우지 않는다.
+ * - 'wnp-audio-offline-v1' 캐시는 셸 캐시가 v44, v45… 으로 올라가도 절대 지우지 않는다.
  * - [v43] 앱 셸 캐시를 wnp-shell-v43 으로 올린다. 페이지는 load·visibilitychange 마다
  *   reg.update() 로 새 SW 를 확인해 캐시된 v41/v42 에서 바로 v43 으로 넘어온다.
  *   (오프라인 저장 MP3 만 가로채는 v42 규칙과 skipWaiting·clients.claim 는 그대로 유지)
+ * - [v44] 싱글 「첫 해 뜨기 5분 전」 35mm 실사 커버를 SHELL 에 넣고 셸 캐시를 wnp-shell-v44 로 올린다.
  * - 페이지 이동은 network-first(온라인이면 최신, 오프라인이면 캐시된 셸).
  * - 정적 자산은 cache-first + 백그라운드 갱신.
  */
-var CACHE_NAME = 'wnp-shell-v43';
+var CACHE_NAME = 'wnp-shell-v44';
 var AUDIO_CACHE = 'wnp-audio-offline-v1';
 var SHELL = [
   './',
@@ -99,6 +100,7 @@ var SHELL = [
   './assets/album-quick-flip.png',
   './assets/album-kimi-wa-doko-e.png',
   './assets/album-4am-clockhand.png',
+  './assets/album-first-sunrise-5min.png',
   './assets/art-warm-xmas.png',
   './assets/icon-512.png'
 ];

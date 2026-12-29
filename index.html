@@ -2499,7 +2499,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
         <div class="mood-head">
           <span class="mood-kicker"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg>AI 무드 추천</span>
           <h2 class="mood-title" id="moodTitle">지금 기분 적으면 플리 짜 줄게</h2>
-          <p class="mood-sub">기분·날씨·상황을 한 줄로 적어 봐. 371곡의 무드·설명·가사까지 훑어서 딱 맞는 곡을 골라 줄게.</p>
+          <p class="mood-sub">기분·날씨·상황을 한 줄로 적어 봐. 372곡의 무드·설명·가사까지 훑어서 딱 맞는 곡을 골라 줄게.</p>
         </div>
         <form class="mood-form" id="moodForm" role="search" aria-label="AI 무드 추천">
           <div class="mood-box">
@@ -15007,6 +15007,35 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     ] }
   ];
 
+  var FIRST_SUNRISE_5MIN_LYRICS = [
+    { sec: "Intro / Verse 1 - 레오", lines: [
+      "창밖은 아직 파랗고, 숨결만 하얗게 번져",
+      "오 분 뒤면 다 바뀌니까, 지금은 조용히 비트만 켜 줘"
+    ] },
+    { sec: "Verse 1 cont. - 제이", lines: [
+      "지평선이 숨을 고르고, 우리는 어깨를 맞대",
+      "첫 빛 한 줄 들어오면, 이천이십칠 첫 페이지를 열게"
+    ] },
+    { sec: "Pre-Chorus - 구름이", lines: [
+      "구름은 천천히 걷히고, 우리 웃음은 번져 가",
+      "첫 해가 뜨기 전에도, 이 순간은 이미 반짝여"
+    ] },
+    { sec: "Verse 2 - 쿠키", lines: [
+      "밤새 쌓인 피곤함도 커피 한 모금에 씻겨",
+      "오 분마다 깨어나던 알람마저 오늘은 리듬이 돼"
+    ] },
+    { sec: "Chorus", lines: [
+      "첫 해 뜨기 오 분 전, 시계바늘 위로 뛰어들어",
+      "지난 밤의 어둠 털고, 넷이서 새해 첫 비트를 울려",
+      "첫 해 뜨기 오 분 전, 시계바늘 위로 뛰어들어",
+      "지난 밤의 어둠 털고, 넷이서 새해 첫 비트를 울려"
+    ] },
+    { sec: "Outro - 구름이", lines: [
+      "해가 떠오르면 우리 이야기도 시작돼",
+      "첫 해 뜨기 오 분 전, 넷의 비트는 계속돼"
+    ] }
+  ];
+
   /* ---------- 앨범 ---------- */
   var ALBUMS = [
     { key: 'all', label: '전체', desc: '전체 앨범 모아 듣기 — 밤 독백부터 회귀 피날레, 힙합·랩 믹스테이프까지 계속 추가되는 우리 노래 전부.' },
@@ -15065,7 +15094,8 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     { key: 'final_cypher', label: '크리스마스 새벽, 마지막 Cypher', desc: '크리스마스 새벽, 마지막 Cypher — 크리스마스 새벽 네 시와 100번째 트랙, 우리라는 이름과 366개의 노래, 커튼콜까지. 웅장한 브라스와 피아노, 묵직한 드럼 위에 울리는 100곡 대피날레의 마지막 힙합 랩 10곡.' },
     { key: 'quick_flip', label: '휙 꺾어 올려 (Single)', desc: '휙 꺾어 올려 (Single) — 새벽 두 시 젖은 서울 아스팔트 위로 짧게 끊어 올리는 날카로운 힙합 랩 1곡 수록.' },
     { key: 'kimi_wa_doko_e', label: '君はどこへ (Single)', desc: '君はどこへ (Single) — 저녁 햇살이 물결에 부서지는 강변 길, 잔잔한 피아노와 기타 루프 위로 남자 보컬이 그리움을 읊는 일본어 감성 힙합·멜로딕 랩. 일본어 원곡과 한국어 버전 2곡 수록.' },
-    { key: '4am_clockhand', label: '새벽 4시의 시계바늘 (Single)', desc: '새벽 4시의 시계바늘 (Single) — 새벽 네 시 불 꺼진 교실과 텅 빈 복도, 책상 위 알람시계와 구겨진 쪽지. 단조 피아노·왜곡된 베이스·트랩 드럼과 초침 퍼커션 위로 번지는 다크 이모 랩, 한국어 원곡과 영어 버전 2곡 수록.' }
+    { key: '4am_clockhand', label: '새벽 4시의 시계바늘 (Single)', desc: '새벽 4시의 시계바늘 (Single) — 새벽 네 시 불 꺼진 교실과 텅 빈 복도, 책상 위 알람시계와 구겨진 쪽지. 단조 피아노·왜곡된 베이스·트랩 드럼과 초침 퍼커션 위로 번지는 다크 이모 랩, 한국어 원곡과 영어 버전 2곡 수록.' },
+    { key: 'first_sunrise_5min', label: '첫 해 뜨기 5분 전 (Single)', desc: '첫 해 뜨기 5분 전 (Single) — 새벽 다섯 시 푸른 하늘 아래 지평선에 첫 빛 한 줄이 스며드는 순간, 난간 위 김 올라오는 따뜻한 커피 한 잔과 어깨를 맞대고 해돋이를 바라보는 네 친구. 2027 새해 첫 해를 기다리며 4인방이 함께 쓴 90s 붐뱁 힙합·랩 1곡 수록.' }
   ];
 
   /* ---------- 트랙 목록 ---------- */
@@ -18780,6 +18810,16 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
       art: './assets/album-4am-clockhand.png',
       durText: '2:00', durFallback: 120.288, label: '#6E86A8',
       lyrCount: 28, lyrics: FOUR_AM_CLOCKHAND_EN_LYRICS
+    },
+    {
+      id: 'first_sunrise_5min', num: '372', album: 'first_sunrise_5min',
+      title: '첫 해 뜨기 5분 전', short: '첫 해 뜨기 5분 전', artist: '레오 · 제이 · 쿠키 · 구름이',
+      mood: '90s 붐뱁 힙합 랩',
+      desc: '"창밖은 아직 파랗고, 숨결만 하얗게 번져" — 새벽 다섯 시 푸른 하늘 아래 지평선에 첫 빛 한 줄이 스며드는 순간, 난간 위 김 올라오는 따뜻한 커피 한 잔과 어깨를 맞대고 해돋이를 바라보는 네 친구의 뒷모습. dusty vinyl crackle·warm deep bass·crisp snare·hopeful sunrise synths 위로 네 목소리가 벌스를 주고받고 후렴에서 함께 외치는 90s 붐뱁 힙합·랩.',
+      src: './assets/first-sunrise-5min.mp3',
+      art: './assets/album-first-sunrise-5min.png',
+      durText: '1:26', durFallback: 86.304, label: '#E0904A',
+      lyrCount: 14, lyrics: FIRST_SUNRISE_5MIN_LYRICS
     }
   ];
 
@@ -19008,7 +19048,7 @@ select.req-input { background-image: linear-gradient(45deg, transparent 50%, var
     return a ? (a.desc || '') : '';
   }
   function albumCover(key) {
-    // 공식 앨범 자켓 56장 — 키를 파일명 규칙(album-<kebab-key>.png)으로 그대로 찾는다
+    // 공식 앨범 자켓 57장 — 키를 파일명 규칙(album-<kebab-key>.png)으로 그대로 찾는다
     if (key && key !== 'all') return './assets/album-' + String(key).replace(/_/g, '-') + '.png';
     var ids = albumTracks(key);
     return ids.length ? TRACKS[ids[0]].art : './icon-512.png';
